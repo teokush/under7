@@ -192,6 +192,19 @@ main>.glass:not(.row){margin-top:20px}details.glass{margin-top:18px}#settings{pa
 .login-glow{position:absolute;border:1px solid rgba(210,220,230,.08);border-radius:50%;pointer-events:none}.login-glow-a{width:520px;height:520px;right:-190px;top:-260px}.login-glow-b{width:360px;height:360px;left:-160px;bottom:-200px}
 @media(max-width:480px){.login-card{padding:29px 23px;border-radius:22px}.login-card h2{font-size:27px}}
 </style>
+
+<style>
+.preview-link{display:block;width:100%;margin-top:9px;background:transparent!important;border:0!important;color:#aeb8c1!important;text-decoration:underline;text-underline-offset:4px;font-size:11px;padding:8px}
+body.nav-collapsed main{margin-left:128px}
+body.nav-collapsed #sideNav{width:82px}
+body.nav-collapsed #sideNav .brand{font-size:0;text-align:center;padding-left:0;padding-right:0}
+body.nav-collapsed #sideNav .brand:after{content:"U7";font-size:17px;letter-spacing:.08em}
+body.nav-collapsed #sideNav .nav-label,body.nav-collapsed #sideNav .side-foot,body.nav-collapsed #navCollapse span{display:none}
+body.nav-collapsed #navCollapse{justify-content:center;padding:10px 0;font-size:0}
+body.nav-collapsed #navCollapse:after{content:"›";font-size:20px}
+body.nav-collapsed #sideNav a{justify-content:center;font-size:0;padding:13px 6px}
+@media(max-width:720px){body.nav-collapsed main{margin:0;padding:84px 13px 34px}body.nav-collapsed #sideNav{width:min(286px,84vw)}body.nav-collapsed #sideNav .brand{font-size:16px;text-align:left;padding:0 10px 24px}body.nav-collapsed #sideNav .brand:after{content:none}body.nav-collapsed #sideNav .nav-label,body.nav-collapsed #sideNav .side-foot{display:block}body.nav-collapsed #sideNav a{justify-content:flex-start;font-size:12px;padding:12px}}
+</style>
 </head>
 <body>
 
@@ -207,7 +220,7 @@ main>.glass:not(.row){margin-top:20px}details.glass{margin-top:18px}#settings{pa
    <label for="loginPassword">Password</label>
    <div class="password-wrap"><input id="loginPassword" type="password" placeholder="Enter your password" autocomplete="current-password" required><button type="button" id="togglePassword">Show</button></div>
    <button class="login-submit" type="submit">Continue <span>→</span></button>
-   <p id="loginMessage" class="login-message" aria-live="polite">Interface preview — account authentication is not connected yet.</p>
+   <p id="loginMessage" class="login-message" aria-live="polite">Authentication is not connected yet. You can preview the interface below.</p><button type="button" id="previewDashboard" class="preview-link">Continue in preview mode</button>
   </form>
   <div class="login-bottom"><span>UNDER7</span><span>PRIVATE WORKSPACE</span></div>
  </div>
@@ -441,6 +454,7 @@ sky();chips();settings();connect();
 (()=>{
  const form=document.getElementById('loginForm'),screen=document.getElementById('loginScreen');
  const msg=document.getElementById('loginMessage'),pass=document.getElementById('loginPassword');
+ document.getElementById('previewDashboard').addEventListener('click',()=>{screen.hidden=true;document.body.classList.add('preview-mode')});
  document.getElementById('togglePassword').addEventListener('click',e=>{const show=pass.type==='password';pass.type=show?'text':'password';e.currentTarget.textContent=show?'Hide':'Show'});
  form.addEventListener('submit',e=>{e.preventDefault();msg.textContent='Login interface preview only. Connect an authentication provider to enable secure sign-in.';});
  const toggle=document.getElementById('navToggle'),nav=document.getElementById('sideNav');
