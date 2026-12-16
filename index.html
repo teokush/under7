@@ -128,6 +128,70 @@ h2{letter-spacing:.18em}
 }
 @media(min-width:721px) and (max-width:980px){main{margin-left:218px;padding:22px 18px 40px}#sideNav{width:184px}}
 </style>
+
+<style>
+/* Dashboard refinement: clear hierarchy, true drawer navigation, and separated controls. */
+#sideNav{
+ width:224px;left:18px;top:18px;bottom:18px;padding:22px 15px;
+ background:rgba(29,33,38,.88);border-color:rgba(225,232,239,.15);
+}
+#sideNav .brand{font-size:17px;letter-spacing:.3em;padding:8px 10px 28px}
+#sideNav a{min-height:42px;font-size:13px;transition:background .18s,border-color .18s,color .18s}
+#sideNav a.active{background:rgba(210,220,230,.11);border-color:rgba(210,220,230,.16);color:#f4f6f8}
+#sideNav a.active .nav-dot{background:#e0e5e9;box-shadow:0 0 12px rgba(220,230,240,.5)}
+main{margin-left:270px;max-width:1600px;padding:30px 34px 54px}
+#navToggle{display:none}
+header{min-height:62px;gap:14px}
+header .row{justify-content:flex-end}
+header #status{margin-right:8px}
+header button{padding:8px 15px}
+main>.glass.row{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:18px;padding:17px 20px;margin:20px 0 22px}
+#sides,#recents{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+#sides:before,#recents:before{display:block;width:100%;font-size:9px;letter-spacing:.2em;text-transform:uppercase;color:#858e98;margin-bottom:3px}
+#sides:before{content:"STRATEGY FILTER"}
+#recents:before{content:"PERFORMANCE WINDOW"}
+#sides button,#recents button{padding:8px 13px;font-size:12px}
+.hero{gap:18px;margin:0 0 26px}
+.hero>.glass{min-height:250px}
+#rankTitle{margin:28px 2px 13px}
+#cards{grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:13px}
+.card{min-height:116px;padding:16px;border-radius:17px}
+.card strong{font-size:14px;margin-bottom:7px}
+.card small{line-height:1.8}
+.card .badge{margin-top:9px}
+main>.glass:not(.row){margin-top:20px}
+details.glass{margin-top:18px}
+summary{padding:3px 0;font-size:13px;letter-spacing:.04em}
+#settings{padding-top:12px}
+#settings label{margin:8px 18px 8px 0}
+.note{margin:22px 3px 0}
+@media(max-width:720px){
+ main{margin:0;padding:84px 13px 34px}
+ #navToggle{display:block;position:fixed;z-index:12;left:14px;top:14px;width:48px;height:46px;border-radius:14px;background:rgba(35,40,46,.94);border:1px solid rgba(220,228,236,.2);font-size:20px;box-shadow:0 8px 24px rgba(0,0,0,.3)}
+ #sideNav{position:fixed;z-index:11;left:0;top:0;bottom:0;right:auto;width:min(286px,84vw);height:100dvh;border-radius:0 22px 22px 0;padding:78px 17px 20px;display:flex;flex-direction:column;align-items:stretch;overflow-y:auto;transform:translateX(-105%);transition:transform .25s ease;background:rgba(27,31,36,.97);box-shadow:18px 0 60px rgba(0,0,0,.45)}
+ body.nav-open #sideNav{transform:translateX(0)}
+ body.nav-open:after{content:"";position:fixed;z-index:10;inset:0;background:rgba(0,0,0,.55);backdrop-filter:blur(3px)}
+ #sideNav .brand{padding:0 10px 24px;font-size:16px}
+ #sideNav .nav-label{display:block}
+ #sideNav .side-foot{display:block;margin-top:auto}
+ #sideNav a{flex:none;width:100%;padding:12px}
+ header{padding-left:58px;min-height:62px;align-items:center}
+ header .row{justify-content:flex-start}
+ header #status{width:100%;margin:0}
+ main>.glass.row{grid-template-columns:1fr;gap:16px;padding:15px}
+ .hero{grid-template-columns:1fr;gap:13px}
+ .hero>.glass{min-height:unset}
+ #cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+ .card{padding:12px;min-height:120px}
+ .card strong{font-size:12px}
+ .card small{font-size:10px}
+ .card .badge{font-size:9px}
+}
+@media(max-width:390px){#cards{grid-template-columns:1fr}.call{font-size:26px}}
+@media(min-width:721px) and (max-width:1050px){main{margin-left:230px;padding:24px 18px 42px}#sideNav{width:190px}.hero{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){#sideNav{transition:none}button{transition:none}}
+</style>
+
 </head>
 <body>
 <canvas id="sky" aria-hidden="true"></canvas>
