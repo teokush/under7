@@ -202,8 +202,29 @@ body.nav-collapsed #sideNav .brand:after{content:"U7";font-size:17px;letter-spac
 body.nav-collapsed #sideNav .nav-label,body.nav-collapsed #sideNav .side-foot,body.nav-collapsed #navCollapse span{display:none}
 body.nav-collapsed #navCollapse{justify-content:center;padding:10px 0;font-size:0}
 body.nav-collapsed #navCollapse:after{content:"›";font-size:20px}
-body.nav-collapsed #sideNav a{justify-content:center;font-size:0;padding:13px 6px}
+body.nav-collapsed #sideNav a{justify-content:center;font-size:0;padding:13px 6px} body.nav-collapsed #sideNav a .nav-dot{width:9px;height:9px}
 @media(max-width:720px){body.nav-collapsed main{margin:0;padding:84px 13px 34px}body.nav-collapsed #sideNav{width:min(286px,84vw)}body.nav-collapsed #sideNav .brand{font-size:16px;text-align:left;padding:0 10px 24px}body.nav-collapsed #sideNav .brand:after{content:none}body.nav-collapsed #sideNav .nav-label,body.nav-collapsed #sideNav .side-foot{display:block}body.nav-collapsed #sideNav a{justify-content:flex-start;font-size:12px;padding:12px}}
+
+/* Navigation controls and final responsive refinements */
+#sideNav{overflow-y:auto;overscroll-behavior:contain}
+#sideNav::-webkit-scrollbar{width:4px}#sideNav::-webkit-scrollbar-thumb{background:rgba(220,228,236,.18);border-radius:8px}
+#navCollapse{cursor:pointer}
+#navBackdrop{display:none}
+@media(min-width:721px){
+ #sideNav{transition:width .22s ease,padding .22s ease}
+ main{transition:margin-left .22s ease}
+ body.nav-collapsed #sideNav{width:82px;padding-left:10px;padding-right:10px}
+ body.nav-collapsed main{margin-left:128px}
+}
+@media(max-width:720px){
+ #navBackdrop{position:fixed;z-index:22;inset:0;background:rgba(0,0,0,.58);backdrop-filter:blur(3px)}
+ body.nav-open #navBackdrop{display:block}
+ body.nav-open:after{content:none}
+ #sideNav{overflow-y:auto}
+}
+.login-screen[hidden]{display:none!important}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid #c3cbd2;outline-offset:3px}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important}}
 </style>
 </head>
 <body>
@@ -229,7 +250,7 @@ body.nav-collapsed #sideNav a{justify-content:center;font-size:0;padding:13px 6p
 <canvas id="sky" aria-hidden="true"></canvas>
 <main>
 
-<nav id="sideNav" aria-label="Main navigation">
+<button id="navToggle" type="button" aria-label="Open navigation" aria-expanded="false" aria-controls="sideNav">☰</button>\n<div id="navBackdrop" aria-hidden="true"></div>\n<nav id="sideNav" aria-label="Main navigation">\n <button id="navCollapse" type="button" aria-pressed="false" aria-label="Collapse sidebar">‹ <span>Collapse sidebar</span></button>
  <div class="brand">UNDER<span style="color:#929ba5">7</span></div>
  <div class="nav-label">Workspace</div>
  <a class="active" href="#hero"><span class="nav-dot"></span>Overview</a>
@@ -459,9 +480,9 @@ sky();chips();settings();connect();
  form.addEventListener('submit',e=>{e.preventDefault();msg.textContent='Login interface preview only. Connect an authentication provider to enable secure sign-in.';});
  const toggle=document.getElementById('navToggle'),nav=document.getElementById('sideNav');
  const close=()=>{document.body.classList.remove('nav-open');toggle?.setAttribute('aria-expanded','false')};
- toggle?.addEventListener('click',()=>{document.body.classList.toggle('nav-open');toggle.setAttribute('aria-expanded',String(document.body.classList.contains('nav-open')))});
+ toggle?.addEventListener('click',()=>{document.body.classList.toggle('nav-open');toggle.setAttribute('aria-expanded',String(document.body.classList.contains('nav-open')));toggle.setAttribute('aria-label',document.body.classList.contains('nav-open')?'Close navigation':'Open navigation')});
  nav?.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>{close();nav.querySelectorAll('a').forEach(x=>x.classList.toggle('active',x===a))}));
- document.addEventListener('click',e=>{if(e.target.matches('body.nav-open:after'))close()});
+ document.getElementById('navBackdrop')?.addEventListener('click',close);\n document.addEventListener('keydown',e=>{if(e.key==='Escape')close()});
  const collapse=document.getElementById('navCollapse');
  collapse?.addEventListener('click',()=>{document.body.classList.toggle('nav-collapsed');const on=document.body.classList.contains('nav-collapsed');collapse.setAttribute('aria-pressed',String(on));collapse.innerHTML=on?'› <span>Expand sidebar</span>':'‹ <span>Collapse sidebar</span>'});
 })();
