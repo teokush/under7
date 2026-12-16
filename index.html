@@ -4,7 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="color-scheme" content="dark">
-<title>Under7 — Entry Radar</title>
+<title>Under7 — Market Intelligence</title>
+<link rel="icon" type="image/svg+xml" href="./icon.svg">
+<link rel="apple-touch-icon" href="./icon.svg">
+<meta name="theme-color" content="#17191c">
+<meta name="description" content="Under7 market analysis workspace. Live market monitoring, rankings and session analytics.">
 <style>
 :root{--bg:#090b15;--ink:#d8dbe8;--dim:#8b90a8;--teal:#82b5ae;--lav:#a099c6;--rose:#c08a95;--sand:#c6b089;--glass:rgba(150,160,205,.07);--line:rgba(180,190,230,.14)}
 *{box-sizing:border-box;margin:0;padding:0}
@@ -258,26 +262,6 @@ body.nav-collapsed #sideNav a:focus-visible:after{content:attr(href);position:ab
 </head>
 <body>
 
-<div id="loginScreen" class="login-screen">
- <div class="login-card">
-  <div class="login-brand">UNDER<span>7</span></div>
-  <div class="login-kicker">YOUR PERSONAL ANALYSIS WORKSPACE</div>
-  <h2 id="loginHeading">Welcome back.</h2>
-  <p class="login-intro" id="loginIntro">Sign in with your username to continue.</p>
-  <form id="loginForm">
-   <label for="loginUsername">Username</label>
-   <input id="loginUsername" type="text" placeholder="Your username" autocomplete="username" minlength="3" maxlength="24" pattern="[A-Za-z0-9._-]+" required>
-   <label for="loginPassword">Password</label>
-   <div class="password-wrap"><input id="loginPassword" type="password" placeholder="Enter your password" autocomplete="current-password" minlength="6" required><button type="button" id="togglePassword">Show</button></div>
-   <div id="confirmPasswordWrap" hidden><label for="confirmPassword">Confirm password</label><input id="confirmPassword" type="password" placeholder="Re-enter your password" autocomplete="new-password" minlength="6"></div>
-   <button class="login-submit" id="loginSubmit" type="submit">Continue <span>→</span></button>
-   <p id="loginMessage" class="login-message" aria-live="polite">Use the username and password you registered.</p>
-   <button type="button" id="switchAuthMode" class="preview-link">First time here? Create your account</button>
-  </form>
-  <div class="login-bottom"><span>UNDER7</span><span>PRIVATE WORKSPACE</span></div>
- </div>
- <div class="login-glow login-glow-a"></div><div class="login-glow login-glow-b"></div>
-</div>
 <canvas id="sky" aria-hidden="true"></canvas>
 <main>
 
@@ -285,7 +269,7 @@ body.nav-collapsed #sideNav a:focus-visible:after{content:attr(href);position:ab
 <div id="navBackdrop" aria-hidden="true"></div>
 <nav id="sideNav" aria-label="Main navigation">
  <button id="navCollapse" type="button" aria-pressed="false" aria-label="Collapse sidebar">‹ <span>Collapse sidebar</span></button>
- <div class="brand">UNDER<span style="color:#929ba5">7</span></div>
+ <div class="brand">UNDER<span style="color:#929ba5">7</span><div style="font-size:9px;letter-spacing:.16em;color:#818b95;margin-top:6px">MARKET INTELLIGENCE</div></div>
  <div class="nav-label">Workspace</div>
  <a class="active" href="#hero"><span class="nav-dot"></span>Overview</a>
  <a href="#cards"><span class="nav-dot"></span>Markets</a>
@@ -294,7 +278,7 @@ body.nav-collapsed #sideNav a:focus-visible:after{content:attr(href);position:ab
  <a href="#settings"><span class="nav-dot"></span>Settings</a>
  <div class="side-foot">ANALYSIS WORKSPACE<br><span style="color:#aeb6bf">Dark glass interface</span></div>
 </nav>
-<header><h1>Entry Radar</h1><div class="row"><span id="status" role="status">Connecting…</span><button id="sound" aria-pressed="false">Sound alert</button><button id="sim" aria-pressed="false">Practice feed</button><button id="logoutButton" type="button" hidden>Sign out</button></div></header>
+<header><h1>UNDER7 <span style="color:var(--dim);font-size:.68em;letter-spacing:.12em">MARKET INTELLIGENCE</span></h1><div class="row"><span id="status" role="status">Connecting…</span><button id="sound" aria-pressed="false">Sound alert</button><button id="sim" aria-pressed="false">Practice feed</button></div></header>
 
 <div class="glass row">
   <div class="row" id="sides"></div>
@@ -516,104 +500,12 @@ window.startUnder7=()=>{if(!ws)connect()};window.stopUnder7=()=>stop();
  document.addEventListener('keydown',e=>{if(e.key==='Escape')close()});
  const collapse=document.getElementById('navCollapse');
  collapse?.addEventListener('click',()=>{document.body.classList.toggle('nav-collapsed');const on=document.body.classList.contains('nav-collapsed');collapse.setAttribute('aria-pressed',String(on));collapse.innerHTML=on?'› <span>Expand sidebar</span>':'‹ <span>Collapse sidebar</span>'});
- const pass=document.getElementById('loginPassword');
- document.getElementById('togglePassword').addEventListener('click',e=>{const show=pass.type==='password';pass.type=show?'text':'password';e.currentTarget.textContent=show?'Hide':'Show'});
 })();
 </script>
 
-<script type="module">
-import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
-import { getAuth, signInWithEmailAndPassword, createUserWithEmailAndPassword, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
-
-const firebaseConfig = {
-  apiKey: "AIzaSyBhX_nWReGOVZRJw2FxgbH82o111KzHAVw",
-  authDomain: "under7-50973.firebaseapp.com",
-  projectId: "under7-50973",
-  storageBucket: "under7-50973.firebasestorage.app",
-  messagingSenderId: "37672114705",
-  appId: "1:37672114705:web:4ce5a53b9bb9f79fb16fb0"
-};
-const app = initializeApp(firebaseConfig);
-const auth = getAuth(app);
-const screen = document.getElementById("loginScreen");
-const form = document.getElementById("loginForm");
-const message = document.getElementById("loginMessage");
-const usernameInput = document.getElementById("loginUsername");
-const passwordInput = document.getElementById("loginPassword");
-const confirmPasswordInput = document.getElementById("confirmPassword");
-const confirmPasswordWrap = document.getElementById("confirmPasswordWrap");
-const heading = document.getElementById("loginHeading");
-const intro = document.getElementById("loginIntro");
-const submitButton = document.getElementById("loginSubmit");
-const switchModeButton = document.getElementById("switchAuthMode");
-const logoutButton = document.getElementById("logoutButton");
-let createMode = false;
-
-// Firebase Authentication still requires an email-shaped identifier internally.
-// The user only sees and enters their chosen username.
-function usernameToInternalEmail(username) {
-  return username.trim().toLowerCase() + "@accounts.under7.invalid";
-}
-function explainAuthError(error) {
-  const code = error?.code || "auth/unknown";
-  if (code.includes("invalid-credential") || code.includes("wrong-password") || code.includes("user-not-found")) return "Username or password is incorrect. (" + code + ")";
-  if (code.includes("email-already-in-use")) return "That username is already registered. Try signing in instead. (" + code + ")";
-  if (code.includes("weak-password")) return "Choose a stronger password with at least 6 characters. (" + code + ")";
-  if (code.includes("too-many-requests")) return "Too many attempts. Please wait before trying again. (" + code + ")";
-  if (code.includes("network-request-failed")) return "Network problem. Check your internet connection. (" + code + ")";
-  if (code.includes("unauthorized-domain")) return "This website domain is not authorised in Firebase Authentication. (" + code + ")";
-  if (code.includes("operation-not-allowed")) return "Email/password sign-in is not enabled in Firebase. (" + code + ")";
-  if (code.includes("invalid-api-key") || code.includes("api-key-not-valid")) return "Firebase rejected the web API key. The Firebase project configuration must be fixed before login can work. (" + code + ")";
-  if (code.includes("user-disabled")) return "This account is disabled. (" + code + ")";
-  return "Account action failed. Please check the error code. (" + code + ")";
-}
-switchModeButton.addEventListener("click", () => {
-  createMode = !createMode;
-  heading.textContent = createMode ? "Create your account." : "Welcome back.";
-  intro.textContent = createMode ? "Choose the username and password you'll use each time." : "Sign in with your username to continue.";
-  confirmPasswordWrap.hidden = !createMode;
-  confirmPasswordInput.required = createMode;
-  passwordInput.autocomplete = createMode ? "new-password" : "current-password";
-  submitButton.innerHTML = createMode ? "Create account <span>→</span>" : "Continue <span>→</span>";
-  switchModeButton.textContent = createMode ? "Already registered? Sign in" : "First time here? Create your account";
-  message.textContent = createMode ? "Your username must be 3–24 characters. Use letters, numbers, dots, underscores or hyphens." : "Enter your registered username and password.";
-});
-form.addEventListener("submit", async event => {
-  event.preventDefault();
-  const username = usernameInput.value.trim();
-  const password = passwordInput.value;
-  if (!/^[A-Za-z0-9._-]{3,24}$/.test(username)) {
-    message.textContent = "Username must be 3–24 characters and use only letters, numbers, dots, underscores or hyphens.";
-    return;
-  }
-  if (createMode && password !== confirmPasswordInput.value) {
-    message.textContent = "The passwords do not match.";
-    return;
-  }
-  message.textContent = createMode ? "Creating your account…" : "Signing in…";
-  try {
-    const internalEmail = usernameToInternalEmail(username);
-    if (createMode) await createUserWithEmailAndPassword(auth, internalEmail, password);
-    else await signInWithEmailAndPassword(auth, internalEmail, password);
-  } catch (error) {
-    message.textContent = explainAuthError(error);
-  }
-});
-logoutButton.addEventListener("click", async () => {
-  await signOut(auth);
-});
-onAuthStateChanged(auth, user => {
-  if (user) {
-    screen.hidden = true;
-    logoutButton.hidden = false;
-    message.textContent = "Signed in.";
-    window.startUnder7?.();
-  } else {
-    screen.hidden = false;
-    logoutButton.hidden = true;
-    if (window.stopUnder7) window.stopUnder7();
-  }
-});
+<script>
+// No account gate: open the analysis workspace and start the live public feed.
+connect();
 </script>
 </body>
 </html>
