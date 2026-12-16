@@ -552,7 +552,7 @@ if ("serviceWorker" in navigator) window.addEventListener("load", () => navigato
  const intro=document.getElementById('u7-intro');
  if(!intro)return;
  let closed=false;
- const finish=()=>{if(closed)return;closed=true;intro.classList.add('u7-leave');setTimeout(()=>intro.remove(),800)};
+ const finish=()=>{if(closed)return;closed=true;window.removeEventListener('pointerdown',trySound);window.removeEventListener('keydown',trySound);intro.classList.add('u7-leave');setTimeout(()=>intro.remove(),800)};
  const softTone=()=>{
   try{
    const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;
