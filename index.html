@@ -133,6 +133,7 @@ h2{letter-spacing:.18em}
 <canvas id="sky" aria-hidden="true"></canvas>
 <main>
 
+<button id="navToggle" type="button" aria-label="Open dashboard navigation" aria-expanded="false">☰</button>
 <nav id="sideNav" aria-label="Main navigation">
  <div class="brand">UNDER<span style="color:#929ba5">7</span></div>
  <div class="nav-label">Workspace</div>
@@ -351,6 +352,24 @@ function sky(){
 }
 addEventListener('resize',sky);
 sky();chips();settings();connect();
+</script>
+<script>
+/* Navigation interaction only; no market or analysis code is modified. */
+(()=>{
+ const toggle=document.getElementById('navToggle');
+ const nav=document.getElementById('sideNav');
+ if(!toggle||!nav)return;
+ const close=()=>{document.body.classList.remove('nav-open');toggle.setAttribute('aria-expanded','false');toggle.setAttribute('aria-label','Open dashboard navigation');toggle.textContent='☰'};
+ toggle.addEventListener('click',()=>{
+  const open=!document.body.classList.contains('nav-open');
+  document.body.classList.toggle('nav-open',open);
+  toggle.setAttribute('aria-expanded',String(open));
+  toggle.setAttribute('aria-label',open?'Close dashboard navigation':'Open dashboard navigation');
+  toggle.textContent=open?'×':'☰';
+ });
+ nav.querySelectorAll('a').forEach(a=>a.addEventListener('click',close));
+ document.addEventListener('keydown',e=>{if(e.key==='Escape')close()});
+})();
 </script>
 </body>
 </html>
