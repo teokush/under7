@@ -226,6 +226,35 @@ body.nav-collapsed #sideNav a{justify-content:center;font-size:0;padding:13px 6p
 button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid #c3cbd2;outline-offset:3px}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important}}
 </style>
+<style>
+/* Final layout polish */
+html{scroll-behavior:smooth;scroll-padding-top:24px}
+#hero,#cards,#score,#settings{scroll-margin-top:24px}
+#cards .card{display:flex;flex-direction:column;align-items:flex-start;gap:7px;min-height:132px}
+#cards .card .badge{margin-top:auto}
+#cards .card strong{font-size:14px;letter-spacing:.015em}
+#cards .card small{line-height:1.55}
+#score{color:#d9dfe4;font-size:13px}
+table{min-width:560px}
+.glass:has(>table){overflow-x:auto}
+#settings label{display:inline-flex;flex-direction:column;align-items:flex-start;gap:6px;min-width:155px;padding:9px 11px;border:1px solid var(--line);border-radius:12px;background:rgba(225,232,239,.025)}
+#settings input{width:100%;max-width:150px;border-radius:9px;padding:8px 10px}
+#settings button{border-radius:10px;padding:9px 14px}
+#sides button,#recents button{border-radius:10px;padding:8px 11px}
+#sideNav a{min-height:42px}
+body.nav-collapsed #sideNav a{position:relative}
+body.nav-collapsed #sideNav a:focus-visible:after{content:attr(href);position:absolute;left:76px;white-space:nowrap;background:#292f35;color:#edf1f4;border:1px solid var(--line);border-radius:8px;padding:5px 8px;font-size:10px}
+@media(max-width:720px){
+ html{scroll-padding-top:16px}
+ #cards .card{min-height:112px}
+ .glass:has(>table){padding-right:12px}
+ #settings label{width:calc(50% - 8px);min-width:0;margin-right:5px}
+ #settings input{max-width:none}
+ #sides button,#recents button{padding:8px 9px;font-size:11px}
+ .call{font-size:26px;overflow-wrap:anywhere}
+}
+@media(max-width:380px){#settings label{width:100%}.login-card{padding:25px 19px}}
+</style>
 </head>
 <body>
 
@@ -250,7 +279,10 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid #c3cb
 <canvas id="sky" aria-hidden="true"></canvas>
 <main>
 
-<button id="navToggle" type="button" aria-label="Open navigation" aria-expanded="false" aria-controls="sideNav">☰</button>\n<div id="navBackdrop" aria-hidden="true"></div>\n<nav id="sideNav" aria-label="Main navigation">\n <button id="navCollapse" type="button" aria-pressed="false" aria-label="Collapse sidebar">‹ <span>Collapse sidebar</span></button>
+<button id="navToggle" type="button" aria-label="Open navigation" aria-expanded="false" aria-controls="sideNav">☰</button>
+<div id="navBackdrop" aria-hidden="true"></div>
+<nav id="sideNav" aria-label="Main navigation">
+ <button id="navCollapse" type="button" aria-pressed="false" aria-label="Collapse sidebar">‹ <span>Collapse sidebar</span></button>
  <div class="brand">UNDER<span style="color:#929ba5">7</span></div>
  <div class="nav-label">Workspace</div>
  <a class="active" href="#hero"><span class="nav-dot"></span>Overview</a>
@@ -481,8 +513,9 @@ sky();chips();settings();connect();
  const toggle=document.getElementById('navToggle'),nav=document.getElementById('sideNav');
  const close=()=>{document.body.classList.remove('nav-open');toggle?.setAttribute('aria-expanded','false')};
  toggle?.addEventListener('click',()=>{document.body.classList.toggle('nav-open');toggle.setAttribute('aria-expanded',String(document.body.classList.contains('nav-open')));toggle.setAttribute('aria-label',document.body.classList.contains('nav-open')?'Close navigation':'Open navigation')});
- nav?.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>{close();nav.querySelectorAll('a').forEach(x=>x.classList.toggle('active',x===a))}));
- document.getElementById('navBackdrop')?.addEventListener('click',close);\n document.addEventListener('keydown',e=>{if(e.key==='Escape')close()});
+ nav?.querySelectorAll('a').forEach(a=>{a.title=a.textContent.trim();a.addEventListener('click',()=>{close();nav.querySelectorAll('a').forEach(x=>x.classList.toggle('active',x===a))})});
+ document.getElementById('navBackdrop')?.addEventListener('click',close);
+ document.addEventListener('keydown',e=>{if(e.key==='Escape')close()});
  const collapse=document.getElementById('navCollapse');
  collapse?.addEventListener('click',()=>{document.body.classList.toggle('nav-collapsed');const on=document.body.classList.contains('nav-collapsed');collapse.setAttribute('aria-pressed',String(on));collapse.innerHTML=on?'› <span>Expand sidebar</span>':'‹ <span>Collapse sidebar</span>'});
 })();
