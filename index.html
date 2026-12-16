@@ -192,6 +192,50 @@ summary{padding:3px 0;font-size:13px;letter-spacing:.04em}
 @media(prefers-reduced-motion:reduce){#sideNav{transition:none}button{transition:none}}
 </style>
 
+
+<style>
+/* Final polish pass: collapsible desktop rail, active section state, and stronger visual hierarchy. */
+.header-meta{display:flex;flex-direction:column;gap:3px}
+.header-meta p{font-size:11px;color:#858e98;letter-spacing:.06em}
+.header-meta p span{color:#c3cbd2;padding:0 5px}
+#navCollapse{display:flex;align-items:center;gap:9px;text-align:left;border:1px solid rgba(220,228,236,.1);border-radius:11px;background:rgba(220,228,236,.035);padding:9px 11px;color:#9da6af;font-size:11px;margin:0 3px 12px}
+#navCollapse:hover{background:rgba(220,228,236,.09);color:#eef1f4}
+#navCollapse span{white-space:nowrap}
+#sideNav a{position:relative}
+#sideNav a.active:before{content:"";position:absolute;left:-15px;top:9px;bottom:9px;width:2px;border-radius:3px;background:#d4dbe1}
+body.nav-collapsed #sideNav{width:82px;padding-left:12px;padding-right:12px}
+body.nav-collapsed main{margin-left:128px}
+body.nav-collapsed #sideNav .brand{font-size:0;text-align:center;padding-left:0;padding-right:0}
+body.nav-collapsed #sideNav .brand:after{content:"U7";font-size:17px;letter-spacing:.08em}
+body.nav-collapsed #sideNav .nav-label,body.nav-collapsed #sideNav .side-foot,body.nav-collapsed #navCollapse span{display:none}
+body.nav-collapsed #navCollapse{justify-content:center;padding:10px 0;font-size:18px}
+body.nav-collapsed #navCollapse{font-size:0}
+body.nav-collapsed #navCollapse:after{content:"›";font-size:20px}
+body.nav-collapsed #sideNav a{justify-content:center;font-size:0;padding:13px 6px}
+body.nav-collapsed #sideNav .nav-dot{width:8px;height:8px}
+#cards .card:focus-visible{outline:2px solid #cbd3da;outline-offset:3px}
+#cards .card:hover{transform:translateY(-2px);background:rgba(225,232,239,.075)}
+#cards .card{transition:transform .18s ease,background .18s ease,border-color .18s ease}
+#rankTitle{display:flex;align-items:center;gap:12px}
+#rankTitle:after{content:"LIVE RANKING";font-size:9px;letter-spacing:.16em;border:1px solid var(--line);border-radius:999px;padding:4px 8px;color:#9da6af}
+#score{font-size:13px;color:#d8dde2;line-height:1.8}
+.glass table{border-collapse:separate;border-spacing:0}
+.glass tbody tr:hover{background:rgba(225,232,239,.035)}
+.glass th{padding-top:10px;padding-bottom:10px}
+@media(max-width:720px){
+ #navCollapse{display:none}
+ .header-meta p{font-size:9px}
+ body.nav-collapsed #sideNav{width:min(286px,84vw);padding:78px 17px 20px}
+ body.nav-collapsed main{margin:0;padding:84px 13px 34px}
+ body.nav-collapsed #sideNav .brand{font-size:16px;text-align:left;padding:0 10px 24px}
+ body.nav-collapsed #sideNav .brand:after{content:none}
+ body.nav-collapsed #sideNav .nav-label,body.nav-collapsed #sideNav .side-foot{display:block}
+ body.nav-collapsed #sideNav a{justify-content:flex-start;font-size:13px;padding:12px}
+ body.nav-collapsed #sideNav .nav-dot{width:7px;height:7px}
+}
+@media(prefers-reduced-motion:reduce){#cards .card{transition:none}}
+</style>
+
 </head>
 <body>
 <canvas id="sky" aria-hidden="true"></canvas>
@@ -200,6 +244,7 @@ summary{padding:3px 0;font-size:13px;letter-spacing:.04em}
 <button id="navToggle" type="button" aria-label="Open dashboard navigation" aria-expanded="false">☰</button>
 <nav id="sideNav" aria-label="Main navigation">
  <div class="brand">UNDER<span style="color:#929ba5">7</span></div>
+ <button id="navCollapse" type="button" aria-label="Collapse sidebar" aria-pressed="false">‹ <span>Collapse sidebar</span></button>
  <div class="nav-label">Workspace</div>
  <a class="active" href="#hero"><span class="nav-dot"></span>Overview</a>
  <a href="#cards"><span class="nav-dot"></span>Markets</a>
@@ -208,7 +253,7 @@ summary{padding:3px 0;font-size:13px;letter-spacing:.04em}
  <a href="#settings"><span class="nav-dot"></span>Settings</a>
  <div class="side-foot">ANALYSIS WORKSPACE<br><span style="color:#aeb6bf">Dark glass interface</span></div>
 </nav>
-<header><h1>Entry Radar</h1><div class="row"><span id="status" role="status">Connecting…</span><button id="sound" aria-pressed="false">Sound alert</button><button id="sim" aria-pressed="false">Practice feed</button></div></header>
+<header><div class="header-meta"><h1>Entry Radar</h1><p>Market overview <span> / </span> analysis workspace</p></div><div class="row"><span id="status" role="status">Connecting…</span><button id="sound" aria-pressed="false">Sound alert</button><button id="sim" aria-pressed="false">Practice feed</button></div></header>
 
 <div class="glass row">
   <div class="row" id="sides"></div>
@@ -435,5 +480,32 @@ sky();chips();settings();connect();
  document.addEventListener('keydown',e=>{if(e.key==='Escape')close()});
 })();
 </script>
+
+<script>
+/* Navigation polish only. Does not modify data collection, scoring, or analysis. */
+(()=> {
+ const collapse=document.getElementById('navCollapse');
+ const nav=document.getElementById('sideNav');
+ if(collapse){
+  try{if(localStorage.getItem('under7-sidebar-collapsed')==='1')document.body.classList.add('nav-collapsed')}catch(e){}
+  const sync=()=>{const on=document.body.classList.contains('nav-collapsed');collapse.setAttribute('aria-pressed',String(on));collapse.setAttribute('aria-label',on?'Expand sidebar':'Collapse sidebar');collapse.firstChild.textContent=on?'› ':'‹ '};
+  sync();
+  collapse.addEventListener('click',()=>{document.body.classList.toggle('nav-collapsed');sync();try{localStorage.setItem('under7-sidebar-collapsed',document.body.classList.contains('nav-collapsed')?'1':'0')}catch(e){}});
+ }
+ if(nav){
+  const links=[...nav.querySelectorAll('a[href^="#"]')];
+  const targets=links.map(a=>document.querySelector(a.getAttribute('href'))).filter(Boolean);
+  if('IntersectionObserver' in window){
+   const io=new IntersectionObserver(entries=>{
+    const visible=entries.filter(e=>e.isIntersecting).sort((a,b)=>b.intersectionRatio-a.intersectionRatio)[0];
+    if(!visible)return;
+    links.forEach(a=>{const active=a.getAttribute('href')==='#'+visible.target.id;a.classList.toggle('active',active);if(active)a.setAttribute('aria-current','location');else a.removeAttribute('aria-current')});
+   },{rootMargin:'-18% 0px -62% 0px',threshold:[0,.15,.35]});
+   targets.forEach(t=>io.observe(t));
+  }
+ }
+})();
+</script>
+
 </body>
 </html>
