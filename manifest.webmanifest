@@ -1,0 +1,20 @@
+{
+  "id": "./",
+  "name": "Under7 Market Intelligence",
+  "short_name": "Under7",
+  "description": "Live market monitoring, rankings and session analytics.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#17191c",
+  "theme_color": "#17191c",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
