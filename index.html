@@ -6,6 +6,7 @@
 <meta name="color-scheme" content="dark">
 <title>Under7 — Market Intelligence</title>
 <link rel="icon" type="image/svg+xml" href="./icon.svg">
+<link rel="manifest" href="./manifest.webmanifest">
 <link rel="apple-touch-icon" href="./icon.svg">
 <meta name="theme-color" content="#17191c">
 <meta name="description" content="Under7 market analysis workspace. Live market monitoring, rankings and session analytics.">
@@ -506,6 +507,7 @@ window.startUnder7=()=>{if(!ws)connect()};window.stopUnder7=()=>stop();
 <script>
 // No account gate: open the analysis workspace and start the live public feed.
 connect();
+if ("serviceWorker" in navigator) window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js").catch(() => {}));
 </script>
 </body>
 </html>
