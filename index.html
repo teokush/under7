@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="color-scheme" content="dark">
-<title>Entry Radar</title>
+<title>Under7 — Learning Space</title>
 <style>
 :root{--bg:#090b15;--ink:#d8dbe8;--dim:#8b90a8;--teal:#82b5ae;--lav:#a099c6;--rose:#c08a95;--sand:#c6b089;--glass:rgba(150,160,205,.07);--line:rgba(180,190,230,.14)}
 *{box-sizing:border-box;margin:0;padding:0}
@@ -236,10 +236,92 @@ body.nav-collapsed #sideNav .nav-dot{width:8px;height:8px}
 @media(prefers-reduced-motion:reduce){#cards .card{transition:none}}
 </style>
 
+
+<style>
+/* Education-first landing experience. The legacy market scanner remains inactive and hidden. */
+body{background:#17191c;background-image:radial-gradient(ellipse at 78% 4%,rgba(175,187,199,.11),transparent 34%),radial-gradient(ellipse at 10% 75%,rgba(120,130,142,.08),transparent 38%),linear-gradient(145deg,#151719,#202429 58%,#17191c)}
+#sideNav{width:224px}
+#sideNav a[href="#learnModules"],#sideNav a[href="#probability"],#sideNav a[href="#data-literacy"],#sideNav a[href="#critical-thinking"]{display:flex}
+#sideNav a[href="#hero"],#sideNav a[href="#cards"],#sideNav a[href="#score"],#sideNav a[href="#settings"]{display:none}
+#sideNav .nav-label:first-of-type{display:none}
+#sideNav .brand{margin-bottom:8px}
+#sideNav .side-foot{line-height:1.8}
+main{max-width:1600px}
+main>header,main>.glass.row,main>.hero,main>#rankTitle,main>#cards,main>.glass:not(#sideNav),main>details,main>.note{display:none!important}
+#learningHome{padding:4px 0 20px}
+.welcome-panel{position:relative;overflow:hidden;border:1px solid rgba(225,232,239,.14);border-radius:26px;padding:34px 38px 20px;background:linear-gradient(120deg,rgba(60,66,73,.78),rgba(35,40,45,.6));box-shadow:0 22px 65px rgba(0,0,0,.24),inset 0 1px rgba(255,255,255,.06);backdrop-filter:blur(22px)}
+.welcome-kicker,.eyebrow{font-size:9px;letter-spacing:.22em;color:#9da7b0;font-weight:600}
+.welcome-orb{display:inline-block;width:7px;height:7px;border-radius:50%;background:#d4dbe1;margin-right:9px;box-shadow:0 0 12px rgba(220,230,240,.55)}
+.welcome-copy{display:grid;grid-template-columns:1.2fr .8fr;align-items:center;gap:20px;min-height:300px}
+.welcome-copy h2{font-size:clamp(30px,4vw,52px);font-weight:300;line-height:1.14;letter-spacing:-.04em;color:#edf0f3;margin:17px 0}
+.welcome-copy h2 em{font-style:normal;color:#9da7b0}
+.welcome-description{max-width:550px;color:#aeb6be;line-height:1.9;font-size:13px}
+.welcome-actions{display:flex;align-items:center;gap:18px;flex-wrap:wrap;margin-top:27px}
+.welcome-actions a,.learning-card a{color:#e1e6ea;text-decoration:none;font-size:12px;border-bottom:1px solid rgba(220,228,236,.35);padding-bottom:5px}
+.welcome-actions a span,.learning-card a span{margin-left:9px;color:#aeb8c1}
+.access-note{font-size:10px;color:#87919b;letter-spacing:.12em;text-transform:uppercase}
+.welcome-art{height:260px;position:relative;display:grid;place-items:center}
+.art-ring{position:absolute;border:1px solid rgba(210,220,230,.16);border-radius:50%;transform:rotate(-25deg)}
+.ring-one{width:220px;height:220px}
+.ring-two{width:170px;height:250px;border-color:rgba(210,220,230,.25);transform:rotate(55deg)}
+.art-core{width:94px;height:94px;border-radius:28px;display:grid;place-items:center;background:linear-gradient(145deg,rgba(235,240,245,.17),rgba(120,130,140,.06));border:1px solid rgba(230,238,245,.3);box-shadow:0 0 65px rgba(190,205,220,.12),inset 0 1px rgba(255,255,255,.2);font-size:25px;letter-spacing:.18em;color:#e6eaee}
+.art-caption{position:absolute;bottom:6px;font-size:8px;letter-spacing:.24em;color:#7f8993}
+.welcome-foot{display:flex;justify-content:space-between;gap:10px;border-top:1px solid rgba(220,228,236,.12);padding-top:15px;color:#7f8993;font-size:8px;letter-spacing:.16em}
+.learning-heading{display:flex;justify-content:space-between;align-items:end;margin:34px 2px 14px}
+.learning-heading h2{font-size:21px;letter-spacing:-.02em;color:#e2e6ea;font-weight:400;margin-top:7px}
+.module-count{font-size:9px;letter-spacing:.16em;color:#8d97a0}
+.learning-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px}
+.learning-card,.lesson-panel{position:relative;border:1px solid rgba(220,228,236,.12);border-radius:19px;padding:21px;background:rgba(225,232,239,.045);backdrop-filter:blur(16px);box-shadow:inset 0 1px rgba(255,255,255,.035)}
+.module-index{position:absolute;right:18px;top:18px;font-size:9px;color:#707b85;letter-spacing:.14em}
+.module-icon{font-size:24px;color:#c3ccd4;margin-bottom:18px}
+.learning-card h3,.lesson-panel h3{font-size:16px;font-weight:450;color:#e3e7eb;margin-bottom:9px}
+.learning-card p,.lesson-panel p:not(.eyebrow){font-size:12px;line-height:1.85;color:#9da7b0}
+.learning-card a{display:inline-block;margin-top:19px;font-size:11px}
+.learning-lower{display:grid;grid-template-columns:1fr 1fr;gap:13px;margin-top:14px}
+.lesson-panel{padding:23px}
+.lesson-panel .eyebrow{margin-bottom:11px}
+.example-strip{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:20px;padding:12px 14px;border:1px solid rgba(220,228,236,.1);border-radius:12px;color:#87929c;font-size:8px;letter-spacing:.14em}
+.example-strip strong{font-size:22px;font-weight:300;color:#e1e6ea;letter-spacing:0}
+.mini-bars{height:70px;display:flex;align-items:end;gap:7px;margin:18px 0 8px}
+.mini-bars i{flex:1;display:block;border-radius:5px 5px 2px 2px;background:linear-gradient(180deg,rgba(220,228,236,.48),rgba(140,150,160,.12));border:1px solid rgba(220,228,236,.12)}
+.lesson-panel small{font-size:9px;color:#78838d}
+.critical-panel{margin-top:14px}
+.learning-footer{display:flex;justify-content:space-between;gap:12px;margin:25px 3px 0;padding-top:14px;border-top:1px solid rgba(220,228,236,.1);font-size:9px;color:#7e8993;letter-spacing:.08em}
+@media(max-width:950px){.welcome-copy{grid-template-columns:1fr .6fr}.learning-grid{grid-template-columns:1fr 1fr}.learning-card:last-child{grid-column:span 2}}
+@media(max-width:720px){main{margin:0;padding:84px 13px 30px}#sideNav{width:min(286px,84vw)}.welcome-panel{padding:25px 20px 17px;border-radius:21px}.welcome-copy{grid-template-columns:1fr;min-height:0}.welcome-art{height:170px;order:-1}.ring-one{width:145px;height:145px}.ring-two{height:165px;width:120px}.art-core{width:70px;height:70px;border-radius:22px}.art-caption{bottom:0}.welcome-copy h2{font-size:32px}.welcome-foot{font-size:7px;flex-wrap:wrap}.learning-grid,.learning-lower{grid-template-columns:1fr}.learning-card:last-child{grid-column:auto}.learning-heading h2{font-size:18px}.learning-footer{flex-direction:column}}
+</style>
 </head>
 <body>
 <canvas id="sky" aria-hidden="true"></canvas>
 <main>
+
+<section id="learningHome" aria-labelledby="welcomeTitle">
+ <div class="welcome-panel">
+  <div class="welcome-kicker"><span class="welcome-orb"></span> UNDER7 / LEARNING SPACE</div>
+  <div class="welcome-copy">
+   <div>
+    <p class="eyebrow">WELCOME TO YOUR WORKSPACE</p>
+    <h2 id="welcomeTitle">Understand the numbers.<br><em>Question the patterns.</em></h2>
+    <p class="welcome-description">A quiet space to learn probability, read charts, and understand how random sequences behave — without trade signals or transaction tools.</p>
+    <div class="welcome-actions"><a href="#learnModules">Explore learning modules <span>↗</span></a><span class="access-note">Educational mode</span></div>
+   </div>
+   <div class="welcome-art" aria-hidden="true"><div class="art-ring ring-one"></div><div class="art-ring ring-two"></div><div class="art-core">U7</div><span class="art-caption">DATA · PATTERNS · CONTEXT</span></div>
+  </div>
+  <div class="welcome-foot"><span>01 / LEARN</span><span>PROBABILITY & DATA LITERACY</span><span>NO EXECUTION FEATURES</span></div>
+ </div>
+ <div class="learning-heading" id="learnModules"><div><p class="eyebrow">YOUR LEARNING PATH</p><h2>Explore the fundamentals</h2></div><span class="module-count">03 MODULES</span></div>
+ <div class="learning-grid">
+  <article class="learning-card"><div class="module-index">01</div><div class="module-icon">⌁</div><h3>Probability basics</h3><p>Learn outcomes, sample spaces, independent events, and why a short sequence can look unusual by chance.</p><a href="#probability">Open module <span>→</span></a></article>
+  <article class="learning-card"><div class="module-index">02</div><div class="module-icon">▥</div><h3>Reading data</h3><p>Understand frequency tables, distributions, averages, sample size, and the limits of visual patterns.</p><a href="#data-literacy">Open module <span>→</span></a></article>
+  <article class="learning-card"><div class="module-index">03</div><div class="module-icon">◎</div><h3>Critical thinking</h3><p>Explore randomness, misleading streaks, confirmation bias, and why past outcomes do not guarantee future ones.</p><a href="#critical-thinking">Open module <span>→</span></a></article>
+ </div>
+ <div class="learning-lower">
+  <article class="lesson-panel" id="probability"><p class="eyebrow">LESSON 01</p><h3>What does probability describe?</h3><p>Probability is a way to describe how likely an outcome is under a defined model. It does not promise what will happen next. For a fair ten-outcome example, each outcome has a 1-in-10 chance on a single independent trial.</p><div class="example-strip"><span>ONE OUTCOME</span><strong>10%</strong><span>OF 10 EQUALLY LIKELY OUTCOMES</span></div></article>
+  <article class="lesson-panel" id="data-literacy"><p class="eyebrow">LESSON 02</p><h3>Sample size matters</h3><p>A small sample can fluctuate widely. A larger sample often gives a more stable estimate, but it still cannot guarantee the next result. Always distinguish observed frequency from theoretical probability.</p><div class="mini-bars" aria-label="Illustrative bars showing sample size"><i style="height:28%"></i><i style="height:45%"></i><i style="height:62%"></i><i style="height:76%"></i><i style="height:88%"></i><i style="height:68%"></i><i style="height:80%"></i><i style="height:72%"></i></div><small>Illustrative visual only — not live market data.</small></article>
+ </div>
+ <article class="lesson-panel critical-panel" id="critical-thinking"><p class="eyebrow">LESSON 03</p><h3>A pattern is not automatically a prediction</h3><p>Humans naturally notice streaks and clusters. In random data, these can occur without a hidden cause. Before accepting a pattern, ask how the sample was collected, how many comparisons were made, and whether the same result appears in a separate dataset.</p></article>
+ <footer class="learning-footer"><span>UNDER7 · LEARNING SPACE</span><span>Built for curiosity, not financial decisions.</span></footer>
+</section>
 
 <button id="navToggle" type="button" aria-label="Open dashboard navigation" aria-expanded="false">☰</button>
 <nav id="sideNav" aria-label="Main navigation">
