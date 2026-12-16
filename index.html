@@ -270,7 +270,7 @@ body.nav-collapsed #sideNav a:focus-visible:after{content:attr(href);position:ab
    <label for="loginPassword">Password</label>
    <div class="password-wrap"><input id="loginPassword" type="password" placeholder="Enter your password" autocomplete="current-password" required><button type="button" id="togglePassword">Show</button></div>
    <button class="login-submit" type="submit">Continue <span>→</span></button>
-   <p id="loginMessage" class="login-message" aria-live="polite">Authentication is not connected yet. You can preview the interface below.</p><button type="button" id="previewDashboard" class="preview-link">Continue in preview mode</button>
+   <p id="loginMessage" class="login-message" aria-live="polite">Sign in with your authorised account to open your workspace.</p><button type="button" id="forgotPassword" class="preview-link">Forgot password?</button>
   </form>
   <div class="login-bottom"><span>UNDER7</span><span>PRIVATE WORKSPACE</span></div>
  </div>
@@ -292,7 +292,7 @@ body.nav-collapsed #sideNav a:focus-visible:after{content:attr(href);position:ab
  <a href="#settings"><span class="nav-dot"></span>Settings</a>
  <div class="side-foot">ANALYSIS WORKSPACE<br><span style="color:#aeb6bf">Dark glass interface</span></div>
 </nav>
-<header><h1>Entry Radar</h1><div class="row"><span id="status" role="status">Connecting…</span><button id="sound" aria-pressed="false">Sound alert</button><button id="sim" aria-pressed="false">Practice feed</button></div></header>
+<header><h1>Entry Radar</h1><div class="row"><span id="status" role="status">Connecting…</span><button id="sound" aria-pressed="false">Sound alert</button><button id="sim" aria-pressed="false">Practice feed</button><button id="logoutButton" type="button" hidden>Sign out</button></div></header>
 
 <div class="glass row">
   <div class="row" id="sides"></div>
@@ -499,17 +499,13 @@ function sky(){
   }
 }
 addEventListener('resize',sky);
-sky();chips();settings();connect();
+sky();chips();settings();
+window.startUnder7=()=>{if(!ws)connect()};
 </script>
 
 <script>
-/* Login screen is a front-end preview only; no existing analysis logic is altered. */
+/* Navigation interactions only; market-analysis code remains unchanged. */
 (()=>{
- const form=document.getElementById('loginForm'),screen=document.getElementById('loginScreen');
- const msg=document.getElementById('loginMessage'),pass=document.getElementById('loginPassword');
- document.getElementById('previewDashboard').addEventListener('click',()=>{screen.hidden=true;document.body.classList.add('preview-mode')});
- document.getElementById('togglePassword').addEventListener('click',e=>{const show=pass.type==='password';pass.type=show?'text':'password';e.currentTarget.textContent=show?'Hide':'Show'});
- form.addEventListener('submit',e=>{e.preventDefault();msg.textContent='Login interface preview only. Connect an authentication provider to enable secure sign-in.';});
  const toggle=document.getElementById('navToggle'),nav=document.getElementById('sideNav');
  const close=()=>{document.body.classList.remove('nav-open');toggle?.setAttribute('aria-expanded','false')};
  toggle?.addEventListener('click',()=>{document.body.classList.toggle('nav-open');toggle.setAttribute('aria-expanded',String(document.body.classList.contains('nav-open')));toggle.setAttribute('aria-label',document.body.classList.contains('nav-open')?'Close navigation':'Open navigation')});
@@ -518,7 +514,78 @@ sky();chips();settings();connect();
  document.addEventListener('keydown',e=>{if(e.key==='Escape')close()});
  const collapse=document.getElementById('navCollapse');
  collapse?.addEventListener('click',()=>{document.body.classList.toggle('nav-collapsed');const on=document.body.classList.contains('nav-collapsed');collapse.setAttribute('aria-pressed',String(on));collapse.innerHTML=on?'› <span>Expand sidebar</span>':'‹ <span>Collapse sidebar</span>'});
+ const pass=document.getElementById('loginPassword');
+ document.getElementById('togglePassword').addEventListener('click',e=>{const show=pass.type==='password';pass.type=show?'text':'password';e.currentTarget.textContent=show?'Hide':'Show'});
 })();
+</script>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+import { getAuth, signInWithEmailAndPassword, sendPasswordResetEmail, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyBhX_nWReGOVZRJW2FxgbH82o111KzHAVw",
+  authDomain: "under7-50973.firebaseapp.com",
+  projectId: "under7-50973",
+  storageBucket: "under7-50973.firebasestorage.app",
+  messagingSenderId: "37672114705",
+  appId: "1:37672114705:web:4ce5a53b9bb9f79fb16fb0"
+};
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const screen = document.getElementById("loginScreen");
+const form = document.getElementById("loginForm");
+const message = document.getElementById("loginMessage");
+const emailInput = document.getElementById("loginEmail");
+const passwordInput = document.getElementById("loginPassword");
+const logoutButton = document.getElementById("logoutButton");
+
+function explainAuthError(error) {
+  const code = error?.code || "";
+  if (code.includes("invalid-credential") || code.includes("wrong-password") || code.includes("user-not-found")) return "Email or password is incorrect.";
+  if (code.includes("too-many-requests")) return "Too many attempts. Please wait a little before trying again.";
+  if (code.includes("network-request-failed")) return "Network problem. Check your internet connection and try again.";
+  if (code.includes("unauthorized-domain")) return "This website domain is not authorised in Firebase yet. We need to add teokush.github.io in Firebase Authentication settings.";
+  return "Sign-in could not be completed. Please check your details and try again.";
+}
+form.addEventListener("submit", async event => {
+  event.preventDefault();
+  const email = emailInput.value.trim();
+  const password = passwordInput.value;
+  if (!email || !password) return;
+  message.textContent = "Signing in…";
+  try {
+    await signInWithEmailAndPassword(auth, email, password);
+  } catch (error) {
+    message.textContent = explainAuthError(error);
+  }
+});
+document.getElementById("forgotPassword").addEventListener("click", async () => {
+  const email = emailInput.value.trim();
+  if (!email) { message.textContent = "Enter your account email first, then tap Forgot password again."; emailInput.focus(); return; }
+  message.textContent = "Sending password-reset email…";
+  try {
+    await sendPasswordResetEmail(auth, email);
+    message.textContent = "If an account exists for that email, a password-reset link has been sent. Check your inbox and spam folder.";
+  } catch (error) {
+    message.textContent = explainAuthError(error);
+  }
+});
+logoutButton.addEventListener("click", async () => {
+  await signOut(auth);
+});
+onAuthStateChanged(auth, user => {
+  if (user) {
+    screen.hidden = true;
+    logoutButton.hidden = false;
+    message.textContent = "Signed in.";
+    window.startUnder7?.();
+  } else {
+    screen.hidden = false;
+    logoutButton.hidden = true;
+    if (window.stopUnder7) window.stopUnder7();
+  }
+});
 </script>
 </body>
 </html>
