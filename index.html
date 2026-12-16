@@ -541,12 +541,17 @@ const passwordInput = document.getElementById("loginPassword");
 const logoutButton = document.getElementById("logoutButton");
 
 function explainAuthError(error) {
-  const code = error?.code || "";
-  if (code.includes("invalid-credential") || code.includes("wrong-password") || code.includes("user-not-found")) return "Email or password is incorrect.";
-  if (code.includes("too-many-requests")) return "Too many attempts. Please wait a little before trying again.";
-  if (code.includes("network-request-failed")) return "Network problem. Check your internet connection and try again.";
-  if (code.includes("unauthorized-domain")) return "This website domain is not authorised in Firebase yet. We need to add teokush.github.io in Firebase Authentication settings.";
-  return "Sign-in could not be completed. Please check your details and try again.";
+  const code = error?.code || "auth/unknown";
+  if (code.includes("invalid-credential") || code.includes("wrong-password") || code.includes("user-not-found")) return "Email or password is incorrect. (" + code + ")";
+  if (code.includes("too-many-requests")) return "Too many attempts. Please wait a little before trying again. (" + code + ")";
+  if (code.includes("network-request-failed")) return "Network problem. Check your internet connection and try again. (" + code + ")";
+  if (code.includes("unauthorized-domain")) return "This website domain is not authorised in Firebase. Check Authentication → Settings → Authorized domains. (" + code + ")";
+  if (code.includes("operation-not-allowed")) return "Email/password sign-in is not enabled in this Firebase project. (" + code + ")";
+  if (code.includes("invalid-api-key") || code.includes("api-key-not-valid")) return "The Firebase web app configuration is not accepted. (" + code + ")";
+  if (code.includes("user-disabled")) return "This account is disabled in Firebase Authentication. (" + code + ")";
+  if (code.includes("invalid-email")) return "The email address format is invalid. (" + code + ")";
+  if (code.includes("app-not-authorized")) return "This web app is not authorised for the Firebase project. (" + code + ")";
+  return "Sign-in failed. Please send the error code shown here so we can fix the cause. (" + code + ")";
 }
 form.addEventListener("submit", async event => {
   event.preventDefault();
