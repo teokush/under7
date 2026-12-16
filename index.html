@@ -262,15 +262,17 @@ body.nav-collapsed #sideNav a:focus-visible:after{content:attr(href);position:ab
  <div class="login-card">
   <div class="login-brand">UNDER<span>7</span></div>
   <div class="login-kicker">YOUR PERSONAL ANALYSIS WORKSPACE</div>
-  <h2>Welcome back.</h2>
-  <p class="login-intro">Sign in to continue to your workspace.</p>
+  <h2 id="loginHeading">Welcome back.</h2>
+  <p class="login-intro" id="loginIntro">Sign in with your username to continue.</p>
   <form id="loginForm">
-   <label for="loginEmail">Email address</label>
-   <input id="loginEmail" type="email" placeholder="name@example.com" autocomplete="username" required>
+   <label for="loginUsername">Username</label>
+   <input id="loginUsername" type="text" placeholder="Your username" autocomplete="username" minlength="3" maxlength="24" pattern="[A-Za-z0-9._-]+" required>
    <label for="loginPassword">Password</label>
-   <div class="password-wrap"><input id="loginPassword" type="password" placeholder="Enter your password" autocomplete="current-password" required><button type="button" id="togglePassword">Show</button></div>
-   <button class="login-submit" type="submit">Continue <span>→</span></button>
-   <p id="loginMessage" class="login-message" aria-live="polite">Sign in with your authorised account to open your workspace.</p><button type="button" id="forgotPassword" class="preview-link">Forgot password?</button>
+   <div class="password-wrap"><input id="loginPassword" type="password" placeholder="Enter your password" autocomplete="current-password" minlength="6" required><button type="button" id="togglePassword">Show</button></div>
+   <div id="confirmPasswordWrap" hidden><label for="confirmPassword">Confirm password</label><input id="confirmPassword" type="password" placeholder="Re-enter your password" autocomplete="new-password" minlength="6"></div>
+   <button class="login-submit" id="loginSubmit" type="submit">Continue <span>→</span></button>
+   <p id="loginMessage" class="login-message" aria-live="polite">Use the username and password you registered.</p>
+   <button type="button" id="switchAuthMode" class="preview-link">First time here? Create your account</button>
   </form>
   <div class="login-bottom"><span>UNDER7</span><span>PRIVATE WORKSPACE</span></div>
  </div>
@@ -521,7 +523,7 @@ window.startUnder7=()=>{if(!ws)connect()};window.stopUnder7=()=>stop();
 
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
-import { getAuth, signInWithEmailAndPassword, sendPasswordResetEmail, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+import { getAuth, signInWithEmailAndPassword, createUserWithEmailAndPassword, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
 
 const firebaseConfig = {
   apiKey: "AIzaSyBhX_nWReGOVZRJw2FxgbH82o111KzHAVw",
@@ -536,42 +538,63 @@ const auth = getAuth(app);
 const screen = document.getElementById("loginScreen");
 const form = document.getElementById("loginForm");
 const message = document.getElementById("loginMessage");
-const emailInput = document.getElementById("loginEmail");
+const usernameInput = document.getElementById("loginUsername");
 const passwordInput = document.getElementById("loginPassword");
+const confirmPasswordInput = document.getElementById("confirmPassword");
+const confirmPasswordWrap = document.getElementById("confirmPasswordWrap");
+const heading = document.getElementById("loginHeading");
+const intro = document.getElementById("loginIntro");
+const submitButton = document.getElementById("loginSubmit");
+const switchModeButton = document.getElementById("switchAuthMode");
 const logoutButton = document.getElementById("logoutButton");
+let createMode = false;
 
+// Firebase Authentication still requires an email-shaped identifier internally.
+// The user only sees and enters their chosen username.
+function usernameToInternalEmail(username) {
+  return username.trim().toLowerCase() + "@accounts.under7.invalid";
+}
 function explainAuthError(error) {
   const code = error?.code || "auth/unknown";
-  if (code.includes("invalid-credential") || code.includes("wrong-password") || code.includes("user-not-found")) return "Email or password is incorrect. (" + code + ")";
-  if (code.includes("too-many-requests")) return "Too many attempts. Please wait a little before trying again. (" + code + ")";
-  if (code.includes("network-request-failed")) return "Network problem. Check your internet connection and try again. (" + code + ")";
-  if (code.includes("unauthorized-domain")) return "This website domain is not authorised in Firebase. Check Authentication → Settings → Authorized domains. (" + code + ")";
-  if (code.includes("operation-not-allowed")) return "Email/password sign-in is not enabled in this Firebase project. (" + code + ")";
-  if (code.includes("invalid-api-key") || code.includes("api-key-not-valid")) return "The Firebase web app configuration is not accepted. (" + code + ")";
-  if (code.includes("user-disabled")) return "This account is disabled in Firebase Authentication. (" + code + ")";
-  if (code.includes("invalid-email")) return "The email address format is invalid. (" + code + ")";
-  if (code.includes("app-not-authorized")) return "This web app is not authorised for the Firebase project. (" + code + ")";
-  return "Sign-in failed. Please send the error code shown here so we can fix the cause. (" + code + ")";
+  if (code.includes("invalid-credential") || code.includes("wrong-password") || code.includes("user-not-found")) return "Username or password is incorrect. (" + code + ")";
+  if (code.includes("email-already-in-use")) return "That username is already registered. Try signing in instead. (" + code + ")";
+  if (code.includes("weak-password")) return "Choose a stronger password with at least 6 characters. (" + code + ")";
+  if (code.includes("too-many-requests")) return "Too many attempts. Please wait before trying again. (" + code + ")";
+  if (code.includes("network-request-failed")) return "Network problem. Check your internet connection. (" + code + ")";
+  if (code.includes("unauthorized-domain")) return "This website domain is not authorised in Firebase Authentication. (" + code + ")";
+  if (code.includes("operation-not-allowed")) return "Email/password sign-in is not enabled in Firebase. (" + code + ")";
+  if (code.includes("invalid-api-key") || code.includes("api-key-not-valid")) return "Firebase rejected the web API key. The Firebase project configuration must be fixed before login can work. (" + code + ")";
+  if (code.includes("user-disabled")) return "This account is disabled. (" + code + ")";
+  return "Account action failed. Please check the error code. (" + code + ")";
 }
+switchModeButton.addEventListener("click", () => {
+  createMode = !createMode;
+  heading.textContent = createMode ? "Create your account." : "Welcome back.";
+  intro.textContent = createMode ? "Choose the username and password you'll use each time." : "Sign in with your username to continue.";
+  confirmPasswordWrap.hidden = !createMode;
+  confirmPasswordInput.required = createMode;
+  passwordInput.autocomplete = createMode ? "new-password" : "current-password";
+  submitButton.innerHTML = createMode ? "Create account <span>→</span>" : "Continue <span>→</span>";
+  switchModeButton.textContent = createMode ? "Already registered? Sign in" : "First time here? Create your account";
+  message.textContent = createMode ? "Your username must be 3–24 characters. Use letters, numbers, dots, underscores or hyphens." : "Enter your registered username and password.";
+});
 form.addEventListener("submit", async event => {
   event.preventDefault();
-  const email = emailInput.value.trim();
+  const username = usernameInput.value.trim();
   const password = passwordInput.value;
-  if (!email || !password) return;
-  message.textContent = "Signing in…";
-  try {
-    await signInWithEmailAndPassword(auth, email, password);
-  } catch (error) {
-    message.textContent = explainAuthError(error);
+  if (!/^[A-Za-z0-9._-]{3,24}$/.test(username)) {
+    message.textContent = "Username must be 3–24 characters and use only letters, numbers, dots, underscores or hyphens.";
+    return;
   }
-});
-document.getElementById("forgotPassword").addEventListener("click", async () => {
-  const email = emailInput.value.trim();
-  if (!email) { message.textContent = "Enter your account email first, then tap Forgot password again."; emailInput.focus(); return; }
-  message.textContent = "Sending password-reset email…";
+  if (createMode && password !== confirmPasswordInput.value) {
+    message.textContent = "The passwords do not match.";
+    return;
+  }
+  message.textContent = createMode ? "Creating your account…" : "Signing in…";
   try {
-    await sendPasswordResetEmail(auth, email);
-    message.textContent = "If an account exists for that email, a password-reset link has been sent. Check your inbox and spam folder.";
+    const internalEmail = usernameToInternalEmail(username);
+    if (createMode) await createUserWithEmailAndPassword(auth, internalEmail, password);
+    else await signInWithEmailAndPassword(auth, internalEmail, password);
   } catch (error) {
     message.textContent = explainAuthError(error);
   }
