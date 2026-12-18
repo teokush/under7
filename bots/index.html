@@ -285,16 +285,101 @@ body.nav-collapsed #sideNav a:focus-visible:after{content:attr(href);position:ab
 @keyframes u7-logo{0%{opacity:0;transform:scale(.88);filter:blur(10px)}65%{opacity:1;filter:blur(0)}100%{opacity:1;transform:scale(1);filter:blur(0)}}
 @keyframes u7-progress{to{width:100%}}
 @media(prefers-reduced-motion:reduce){#u7-intro .u7-smoke,#u7-intro .u7-light,#u7-intro svg,#u7-intro .u7-core,#u7-intro .u7-progress{animation:none!important}#u7-intro .u7-core{opacity:1;transform:none}#u7-intro{transition-duration:.15s}}
+#u7-intro{z-index:9998}
+#u7-intro.u7-wait *{animation:none!important}
+#u7-intro.u7-wait .u7-skip{visibility:hidden}
+</style>
+<style>
+/* Under7 lamp startup — pull the cord, the light comes on, the site opens. Presentation layer only; market logic is untouched. */
+#u7-lamp{position:fixed;inset:0;z-index:10000;overflow:hidden;background:#04070a;opacity:1;visibility:visible;transition:opacity .9s ease,visibility .9s ease;touch-action:none;-webkit-user-select:none;user-select:none}
+#u7-lamp.u7-leave{opacity:0;visibility:hidden;pointer-events:none}
+#u7-lamp .u7-room{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 42%,#0b1319 0%,#05080b 60%,#020304 100%)}
+#u7-lamp .u7-warm{position:absolute;inset:0;opacity:0;transition:opacity .7s ease;background:radial-gradient(ellipse 60% 55% at 52% 40%,rgba(255,176,70,.30),rgba(255,150,40,.10) 45%,transparent 72%)}
+#u7-lamp.on .u7-warm{opacity:1}
+#u7-lamp .u7-stage{position:absolute;left:50%;top:50%;width:min(82vw,52vh,380px);aspect-ratio:300/460;transform:translate(-50%,-50%)}
+#u7-lamp .u7-stage svg{width:100%;height:100%;overflow:visible;display:block}
+#u7-lamp .u7-cone{opacity:0;transition:opacity .45s ease}
+#u7-lamp.on .u7-cone{opacity:1;animation:u7-flick .6s steps(1,end) both}
+#u7-lamp .u7-glow{opacity:0;transition:opacity .35s ease}
+#u7-lamp.on .u7-glow{opacity:1}
+#u7-lamp .u7-bulb{fill:#3b3f44;transition:fill .25s ease}
+#u7-lamp.on .u7-bulb{fill:#fff1c4}
+#u7-lamp .u7-inner{fill:#14171a;transition:fill .3s ease}
+#u7-lamp.on .u7-inner{fill:#ffcf7a}
+#u7-lamp .u7-cord{stroke:#c9a24a;stroke-width:1.6;stroke-linecap:round}
+#u7-lamp .u7-bead{fill:url(#u7bead);stroke:#7a5c1c;stroke-width:.8}
+#u7-lamp .u7-grab{fill:transparent;cursor:grab;outline:none}
+#u7-lamp .u7-grab:active{cursor:grabbing}
+#u7-lamp .u7-grab:focus-visible+.u7-focus{opacity:1}
+#u7-lamp .u7-focus{fill:none;stroke:#ffd88a;stroke-width:1.2;stroke-dasharray:3 3;opacity:0;pointer-events:none}
+#u7-lamp .u7-swing{transform-origin:128px 150px;animation:u7-sway 3.6s ease-in-out infinite}
+#u7-lamp.pulled .u7-swing,#u7-lamp.drag .u7-swing{animation:none}
+#u7-lamp .u7-tag{transition:opacity .35s ease;pointer-events:none}
+#u7-lamp.on .u7-tag,#u7-lamp.drag .u7-tag{opacity:0}
+#u7-lamp .u7-title{position:absolute;left:0;right:0;bottom:7vh;text-align:center;font:300 12px/1.4 system-ui,sans-serif;letter-spacing:.5em;padding-left:.5em;color:#7f8c97;transition:opacity .6s ease,color .6s ease}
+#u7-lamp.on .u7-title{color:#f3d9a4}
+#u7-lamp .u7-flood{position:absolute;left:50%;top:40%;width:40vmax;height:40vmax;margin:-20vmax 0 0 -20vmax;border-radius:50%;background:radial-gradient(circle,rgba(255,236,190,.95),rgba(255,200,110,.55) 45%,transparent 70%);opacity:0;transform:scale(.1);pointer-events:none}
+#u7-lamp.flood .u7-flood{animation:u7-flood 1s cubic-bezier(.3,.6,.2,1) forwards}
+@keyframes u7-flood{0%{opacity:0;transform:scale(.1)}35%{opacity:.9}100%{opacity:.0;transform:scale(3.4)}}
+@keyframes u7-flick{0%{opacity:.2}12%{opacity:1}22%{opacity:.35}34%{opacity:1}100%{opacity:1}}
+@keyframes u7-sway{0%,100%{transform:rotate(-1.6deg)}50%{transform:rotate(1.6deg)}}
+@media(prefers-reduced-motion:reduce){#u7-lamp .u7-swing{animation:none}#u7-lamp.on .u7-cone{animation:none}#u7-lamp.flood .u7-flood{animation:none}#u7-lamp{transition-duration:.2s}}
 </style>
 
 </head>
 <body>
 
-<div id="u7-intro" role="status" aria-label="Under7 starting">
+<div id="u7-intro" class="u7-wait" role="status" aria-label="Under7 starting">
  <div class="u7-vignette"></div><div class="u7-smoke"></div><div class="u7-smoke s2"></div><div class="u7-light"></div>
  <svg viewBox="0 0 900 700" aria-hidden="true"><path class="u7-bolt" d="M180 35 L330 205 L270 255 L445 420 L395 470 L590 665"/><path class="u7-bolt b2" d="M720 5 L590 170 L650 225 L500 365 L555 420 L420 610"/></svg>
  <div class="u7-core"><div class="u7-mark">UNDER7</div><div class="u7-sub">MARKET INTELLIGENCE</div></div>
  <button class="u7-skip" type="button">Skip intro</button><div class="u7-progress"></div>
+</div>
+<div id="u7-lamp" role="dialog" aria-modal="true" aria-label="Under7 starting. Pull the cord to turn on the lamp.">
+ <div class="u7-room"></div><div class="u7-warm"></div>
+ <div class="u7-stage">
+  <svg viewBox="0 0 300 460" aria-hidden="false">
+   <defs>
+    <linearGradient id="u7shade" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2a2f35"/><stop offset=".5" stop-color="#14171b"/><stop offset="1" stop-color="#07090b"/></linearGradient>
+    <linearGradient id="u7base" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2b3036"/><stop offset="1" stop-color="#070809"/></linearGradient>
+    <radialGradient id="u7bead" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#ffe9a8"/><stop offset="1" stop-color="#b8892b"/></radialGradient>
+    <radialGradient id="u7halo" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#fff0c4" stop-opacity=".95"/><stop offset=".35" stop-color="#ffc766" stop-opacity=".45"/><stop offset="1" stop-color="#ffb347" stop-opacity="0"/></radialGradient>
+    <linearGradient id="u7cone" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd98f" stop-opacity=".62"/><stop offset=".55" stop-color="#ffb860" stop-opacity=".16"/><stop offset="1" stop-color="#ffb860" stop-opacity="0"/></linearGradient>
+    <filter id="u7blur" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="6"/></filter>
+   </defs>
+   <!-- light cone (drawn first so the lamp sits in front of it) -->
+   <g class="u7-cone" style="mix-blend-mode:screen"><polygon points="132,150 214,150 330,440 20,440" fill="url(#u7cone)" filter="url(#u7blur)"/></g>
+   <!-- base -->
+   <ellipse cx="150" cy="436" rx="66" ry="11" fill="url(#u7base)"/><ellipse cx="150" cy="430" rx="52" ry="8" fill="#15181b"/><ellipse cx="150" cy="428" rx="30" ry="4" fill="#232830"/>
+   <!-- arms -->
+   <path d="M150 424 L120 318" stroke="#0b0d0f" stroke-width="7" stroke-linecap="round" fill="none"/>
+   <path d="M120 318 L160 196" stroke="#0b0d0f" stroke-width="6" stroke-linecap="round" fill="none"/>
+   <path d="M150 424 L120 318" stroke="#2c3238" stroke-width="1.2" stroke-linecap="round" fill="none" transform="translate(-1.5 0)"/>
+   <circle cx="150" cy="424" r="6.5" fill="#b8892b"/><circle cx="150" cy="424" r="2.6" fill="#3b2a07"/>
+   <circle cx="120" cy="318" r="7" fill="#b8892b"/><circle cx="120" cy="318" r="2.8" fill="#3b2a07"/>
+   <circle cx="160" cy="196" r="6" fill="#b8892b"/><circle cx="160" cy="196" r="2.4" fill="#3b2a07"/>
+   <!-- shade (tilted) -->
+   <g transform="rotate(-14 160 150)">
+    <path d="M160 196 L160 176" stroke="#0b0d0f" stroke-width="5" stroke-linecap="round"/>
+    <path d="M100 160 Q100 78 160 70 Q220 78 220 160 Z" fill="url(#u7shade)"/>
+    <path d="M118 112 Q132 82 160 76" stroke="#3a4048" stroke-width="2" fill="none" stroke-linecap="round" opacity=".7"/>
+    <ellipse cx="160" cy="160" rx="60" ry="9" class="u7-inner"/>
+    <ellipse cx="160" cy="160" rx="60" ry="9" fill="none" stroke="#c49a3a" stroke-width="2"/>
+    <ellipse class="u7-bulb" cx="160" cy="161" rx="14" ry="7"/>
+    <ellipse class="u7-glow" cx="160" cy="166" rx="46" ry="30" fill="url(#u7halo)"/>
+   </g>
+   <!-- pull cord, hangs from the lower-left rim of the shade -->
+   <g class="u7-swing">
+    <line class="u7-cord" id="u7cord" x1="128" y1="150" x2="128" y2="232"/>
+    <g id="u7beadg"><rect x="124.5" y="232" width="7" height="3" rx="1.5" fill="#7a5c1c"/><circle class="u7-bead" cx="128" cy="244" r="6.5"/></g>
+    <circle class="u7-focus" cx="128" cy="244" r="15"/>
+    <circle class="u7-grab" id="u7grab" cx="128" cy="244" r="26" tabindex="0" role="button" aria-label="Pull the cord to turn on the lamp"/>
+    <g class="u7-tag" transform="translate(146 238)"><rect width="84" height="20" rx="10" fill="#10161c" stroke="#c9a24a" stroke-opacity=".5"/><circle cx="10" cy="10" r="2.5" fill="#c9a24a"/><text x="18" y="13.6" font-family="system-ui,sans-serif" font-size="9" fill="#d9c493">Pull to turn on</text></g>
+   </g>
+  </svg>
+ </div>
+ <div class="u7-flood"></div>
+ <div class="u7-title">UNDER7</div>
 </div>
 
 
@@ -1522,10 +1607,83 @@ connect();
  intro.querySelector('.u7-skip').addEventListener('click',finish);
  // Browsers may block audio before a gesture; retry once on the first interaction.
  let soundTried=false;const trySound=()=>{if(soundTried)return;soundTried=true;softTone();};
- window.addEventListener('pointerdown',trySound,{once:true,passive:true});
- window.addEventListener('keydown',trySound,{once:true});
+  const reduced=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+ const start=()=>{
+  intro.classList.remove('u7-wait');
+  window.addEventListener('pointerdown',trySound,{once:true,passive:true});
+  window.addEventListener('keydown',trySound,{once:true});
+  setTimeout(finish,reduced?700:4600);
+ };
+ // The lamp plays first; the animated intro begins as the lamp fades.
+ if(document.getElementById('u7-lamp'))window.addEventListener('u7-lamp-done',start,{once:true});else start();
+})();
+</script>
+
+<script>
+/* Lamp startup: pull (drag, tap or Enter/Space) the cord -> light on -> light floods -> site. No login; market state is untouched. */
+(()=>{
+ const intro=document.getElementById('u7-lamp');
+ if(!intro)return;
+ const svg=intro.querySelector('svg'),cord=document.getElementById('u7cord'),bead=document.getElementById('u7beadg'),grab=document.getElementById('u7grab');
+ const focusRing=intro.querySelector('.u7-focus'),tag=intro.querySelector('.u7-tag');
  const reduced=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
- setTimeout(finish,reduced?700:4600);
+ const CORD_Y=232,MAXPULL=46,TRIGGER=16;
+ let on=false,dragging=false,startY=0,pull=0,raf=0;
+ const setPull=p=>{pull=p;cord.setAttribute('y2',CORD_Y+p);bead.setAttribute('transform','translate(0 '+p+')');focusRing.setAttribute('transform','translate(0 '+p+')');grab.setAttribute('transform','translate(0 '+p+')')};
+ const tween=(from,to,ms,ease,done)=>{cancelAnimationFrame(raf);const t0=performance.now();const step=t=>{const k=Math.min(1,(t-t0)/ms);setPull(from+(to-from)*ease(k));if(k<1)raf=requestAnimationFrame(step);else done&&done()};raf=requestAnimationFrame(step)};
+ const easeOut=k=>1-Math.pow(1-k,3);
+ const spring=k=>1-Math.pow(1-k,2)*Math.cos(k*9);   // overshoot-and-settle
+ const sound=()=>{
+  try{
+   const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;
+   const ctx=new AC();if(ctx.state==='suspended')ctx.resume().catch(()=>{});
+   const now=ctx.currentTime;
+   // switch "click"
+   const click=ctx.createOscillator(),cg=ctx.createGain();
+   click.type='square';click.frequency.setValueAtTime(1800,now);click.frequency.exponentialRampToValueAtTime(260,now+.03);
+   cg.gain.setValueAtTime(.0001,now);cg.gain.exponentialRampToValueAtTime(.05,now+.003);cg.gain.exponentialRampToValueAtTime(.0001,now+.05);
+   click.connect(cg).connect(ctx.destination);click.start(now);click.stop(now+.06);
+   // soft mains hum as the bulb warms up
+   const hum=ctx.createOscillator(),hg=ctx.createGain();
+   hum.type='sine';hum.frequency.setValueAtTime(120,now+.05);
+   hg.gain.setValueAtTime(.0001,now+.05);hg.gain.linearRampToValueAtTime(.04,now+.13);hg.gain.exponentialRampToValueAtTime(.0001,now+.5);
+   hum.connect(hg).connect(ctx.destination);hum.start(now+.05);hum.stop(now+.55);hum.onended=()=>ctx.close();
+  }catch(e){}
+ };
+ const open=()=>{
+  if(on)return;on=true;
+  intro.classList.remove('drag');intro.classList.add('pulled');
+  sound();
+  tween(pull,MAXPULL*.8,110,easeOut,()=>tween(MAXPULL*.8,0,reduced?10:520,spring));
+  setTimeout(()=>intro.classList.add('on'),90);
+  setTimeout(()=>intro.classList.add('flood'),reduced?250:1050);
+  setTimeout(()=>{intro.classList.add('u7-leave');window.dispatchEvent(new Event('u7-lamp-done'))},reduced?400:1500);
+  setTimeout(()=>intro.remove(),reduced?900:2600);
+ };
+ const svgScale=()=>{const m=svg.getScreenCTM();return m?m.d:1};
+ grab.addEventListener('pointerdown',e=>{
+  if(on)return;e.preventDefault();dragging=true;startY=e.clientY;cancelAnimationFrame(raf);
+  try{grab.setPointerCapture(e.pointerId)}catch(_){}
+  intro.classList.add('drag');
+ });
+ grab.addEventListener('pointermove',e=>{
+  if(!dragging||on)return;
+  const dy=(e.clientY-startY)/svgScale();
+  setPull(Math.max(0,Math.min(MAXPULL,dy)));
+  if(pull>=MAXPULL-1){dragging=false;open()}
+ });
+ const release=()=>{
+  if(!dragging||on)return;dragging=false;intro.classList.remove('drag');
+  if(pull>=TRIGGER||pull<2)open();            // a pull, or a plain tap/click on the bead
+  else tween(pull,0,420,spring);
+ };
+ grab.addEventListener('pointerup',release);
+ grab.addEventListener('pointercancel',release);
+ grab.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();open()}});
+ // Tapping the little "Pull to turn on" tag works too.
+ tag&&tag.setAttribute('style','pointer-events:none');
+ setPull(0);
+ setTimeout(()=>{try{grab.focus({preventScroll:true})}catch(_){}},50);
 })();
 </script>
 
