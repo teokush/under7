@@ -1,4 +1,4 @@
-const CACHE = "under7-shell-v1";
+const CACHE = "under7-shell-v2";
 const ASSETS = ["./", "./index.html", "./icon.svg", "./manifest.webmanifest"];
 self.addEventListener("install", event => {
   event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(ASSETS)).then(() => self.skipWaiting()));

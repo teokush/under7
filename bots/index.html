@@ -374,7 +374,6 @@ body.nav-collapsed #sideNav a:focus-visible:after{content:attr(href);position:ab
     <g id="u7beadg"><rect x="124.5" y="232" width="7" height="3" rx="1.5" fill="#7a5c1c"/><circle class="u7-bead" cx="128" cy="244" r="6.5"/></g>
     <circle class="u7-focus" cx="128" cy="244" r="15"/>
     <circle class="u7-grab" id="u7grab" cx="128" cy="244" r="26" tabindex="0" role="button" aria-label="Pull the cord to turn on the lamp"/>
-    <g class="u7-tag" transform="translate(146 238)"><rect width="84" height="20" rx="10" fill="#10161c" stroke="#c9a24a" stroke-opacity=".5"/><circle cx="10" cy="10" r="2.5" fill="#c9a24a"/><text x="18" y="13.6" font-family="system-ui,sans-serif" font-size="9" fill="#d9c493">Pull to turn on</text></g>
    </g>
   </svg>
  </div>
@@ -395,6 +394,7 @@ body.nav-collapsed #sideNav a:focus-visible:after{content:attr(href);position:ab
  <a class="active" href="#hero"><span class="nav-dot"></span>Overview</a>
  <a href="#cards"><span class="nav-dot"></span>Markets</a>
  <a href="#score"><span class="nav-dot"></span>Session journal</a>
+ <a href="#differ"><span class="nav-dot"></span>Differs</a>
  <a href="#bots"><span class="nav-dot"></span>Bots</a>
  <div class="nav-label">Preferences</div>
  <a href="#settings"><span class="nav-dot"></span>Settings</a>
@@ -431,14 +431,21 @@ body.nav-collapsed #sideNav a:focus-visible:after{content:attr(href);position:ab
   <table><thead><tr><th>Time</th><th>Market</th><th>Trade</th><th>Next digit</th><th>Result</th></tr></thead><tbody id="log"></tbody></table>
 </div>
 
-<div class="glass" id="bots" style="margin-top:18px"><h2>Bots for Deriv Bot</h2><p style="margin:10px 0 6px"><button data-dl="1">Download Bot 1 - Low Digit Entry</button><br><small style="color:var(--dim)">Entry only, no analysis inside the bot. Over 1/2 or Under 8/7: set Side and Entry Digit from this site, and it buys when the ticker lands on that digit.</small></p><p style="margin:10px 0 6px"><button data-dl="2">Download Bot 2 - Rise Flowstate</button><br><small style="color:var(--dim)">Flowstate. Checks the +0.2% rise once (light check on the newest ticks), then buys every tick until target profit or stop loss.</small></p><p style="margin:10px 0 6px"><button data-dl="3">Download Bot 3 - Over Under Least Digit</button><br><small style="color:var(--dim)">Over or Under, your choice. Buys when another losing digit is followed by the least digit (Over 2, least 1: 01, 21, 021, 201). Set Side, Prediction 1 and 2, and the Over/Under Entry Digit from this site. Side By Side alternates over and under.</small></p></div>
+<div class="glass" id="differ" style="margin-top:18px">
+  <h2>Differs analysis, Bot 4</h2>
+  <div id="dscore" style="margin-bottom:8px">Collecting ticks…</div>
+  <div class="cards" id="dcards"></div>
+  <table><thead><tr><th>Time</th><th>Market</th><th>Trade</th><th>Next digit</th><th>Result</th></tr></thead><tbody id="dlog"></tbody></table>
+</div>
+
+<div class="glass" id="bots" style="margin-top:18px"><h2>Bots for Deriv Bot</h2><p style="margin:10px 0 6px"><button data-dl="1">Download Bot 1 - Low Digit Entry</button><br><small style="color:var(--dim)">Entry only, no analysis inside the bot. Over 1/2 or Under 8/7: set Side and Entry Digit from this site, and it buys when the ticker lands on that digit.</small></p><p style="margin:10px 0 6px"><button data-dl="2">Download Bot 2 - Rise Flowstate</button><br><small style="color:var(--dim)">Flowstate. Checks the +0.2% rise once (light check on the newest ticks), then buys every tick until target profit or stop loss.</small></p><p style="margin:10px 0 6px"><button data-dl="3">Download Bot 3 - Over Under Least Digit</button><br><small style="color:var(--dim)">Over or Under, your choice. Buys when another losing digit is followed by the least digit (Over 2, least 1: 01, 21, 021, 201). Set Side, Prediction 1 and 2, and the Over/Under Entry Digit from this site. Side By Side alternates over and under.</small></p><p style="margin:10px 0 6px"><button data-dl="4">Download Bot 4 - Differs Pattern</button><br><small style="color:var(--dim)">Differs on one digit. Entry only, no analysis inside the bot: set Pola Digit (the pattern) and LDP (the prediction digit) from the Differs analysis on this site. It buys when the last ticks match the pattern, then multiplies the stake by 11 after a loss and stops at your Expected Profit.</small></p></div>
 
 <details class="glass">
   <summary>Strategy settings</summary>
   <div id="settings"></div>
 </details>
 
-<p class="note">Over and Under setups are mirrors (Bots 1 and 2: Over 1/2 and Under 8/7; Bot 3: Over 1-4 and Under 8-5): the winning share must beat random by 0.3%, the green bar must lead the losing digits by 0.5%, and a fast-dropping share is skipped. Deriv synthetic digits are random, so a signal does not raise your chance of winning, and payouts are priced so that losses outrun wins over time. Martingale recovery can lose the whole balance quickly. This page only reads public prices and cannot trade. The bots do no analysis: this page picks the market and the entry digit, and the bots only wait for it (Bot 2 also checks the rise once, then runs in flowstate). Test on a demo account.</p>
+<p class="note">Over and Under setups are mirrors (Bots 1 and 2: Over 1/2 and Under 8/7; Bot 3: Over 1-4 and Under 8-5; Bot 4 trades Differs and has its own analysis above): the winning share must beat random by 0.3%, the green bar must lead the losing digits by 0.5%, and a fast-dropping share is skipped. Deriv synthetic digits are random, so a signal does not raise your chance of winning, and payouts are priced so that losses outrun wins over time. Martingale recovery can lose the whole balance quickly. This page only reads public prices and cannot trade. The bots do no analysis: this page picks the market and the entry digit, and the bots only wait for it (Bot 2 also checks the rise once, then runs in flowstate). Test on a demo account.</p>
 </main>
 <script type="application/xml" id="xml1" data-name="Bot 1 - Low Digit Entry.xml">
 <xml xmlns="http://www.w3.org/1999/xhtml" is_dbot="true" collection="false">
@@ -1373,6 +1380,392 @@ body.nav-collapsed #sideNav a:focus-visible:after{content:attr(href);position:ab
       </block></statement></block>
 </xml>
 </script>
+<script type="application/xml" id="xml4" data-name="Bot 4 - Differs Pattern.xml">
+<xml xmlns="http://www.w3.org/1999/xhtml" is_dbot="true" collection="false">
+  <variables>
+    <variable type="" id="{/.b1bxeFdeGV{,,^9me">_arrLD</variable>
+    <variable type="" id="g!gQV]+@~w~4f*nT=k5,">Stake</variable>
+    <variable type="" id="R*vClXlb~h/S{xiE.aE|">LDP</variable>
+    <variable type="" id="rXG`6#Vv@|wti=.fxP?8">Win Stake</variable>
+    <variable type="" id="+?xR#m~`yi6^V/FQaRmW">Pola Digit</variable>
+    <variable type="" id="K6X;=}F}dKizq08n4x^5">Expected Profit</variable>
+  </variables>
+  <block type="trade" id="xgH69|xFn9=70w.*3Vo@" collapsed="true" x="0" y="0">
+    <field name="MARKET_LIST">synthetic_index</field>
+    <field name="SUBMARKET_LIST">random_index</field>
+    <field name="SYMBOL_LIST">1HZ10V</field>
+    <field name="TRADETYPECAT_LIST">digits</field>
+    <field name="TRADETYPE_LIST">matchesdiffers</field>
+    <field name="TYPE_LIST">DIGITDIFF</field>
+    <field name="CANDLEINTERVAL_LIST">60</field>
+    <field name="TIME_MACHINE_ENABLED">FALSE</field>
+    <field name="RESTARTONERROR">TRUE</field>
+    <statement name="INITIALIZATION">
+      <block type="notify" id="q@x.PpXFpj?}%jqALp)$">
+        <field name="NOTIFICATION_TYPE">success</field>
+        <field name="NOTIFICATION_SOUND">error</field>
+        <value name="MESSAGE">
+          <shadow type="text" id="|K0FS=E)Mf5qW]g86SXq">
+            <field name="TEXT"></field>
+          </shadow>
+          <block type="text" id="fixmsg_start_0001">
+            <field name="TEXT">Bot started</field>
+          </block>
+        </value>
+        <next>
+          <block type="text_print" id="W!hHQgb@G~Dj.lw}WfSu">
+            <value name="TEXT">
+              <shadow type="text" id=")$G`Z6wHr$$y.=V5]=u4">
+                <field name="TEXT">Welcome to Binary BoT powered by Rey</field>
+              </shadow>
+            </value>
+            <next>
+              <block type="variables_set" id="c%nefIIN)~BvJPESbFaq">
+                <field name="VAR" id="g!gQV]+@~w~4f*nT=k5," variabletype="">Stake</field>
+                <value name="VALUE">
+                  <block type="math_number" id="V#/g#Z4B%xMv]y}L[(Bg">
+                    <field name="NUM">1</field>
+                  </block>
+                </value>
+                <next>
+                  <block type="variables_set" id="cc:_8@qJLdWH+6Mds=/(">
+                    <field name="VAR" id="rXG`6#Vv@|wti=.fxP?8" variabletype="">Win Stake</field>
+                    <value name="VALUE">
+                      <block type="variables_get" id="SMcSwYxJ.a{is$.Tdi;8">
+                        <field name="VAR" id="g!gQV]+@~w~4f*nT=k5," variabletype="">Stake</field>
+                      </block>
+                    </value>
+                    <next>
+                      <block type="variables_set" id="pyXYfmr!1|nHkO`=Rkm8">
+                        <field name="VAR" id="K6X;=}F}dKizq08n4x^5" variabletype="">Expected Profit</field>
+                        <value name="VALUE">
+                          <block type="text_prompt_ext" id="9*Rg!71EgA1#l}XzAx1T">
+                            <mutation type="NUMBER"></mutation>
+                            <field name="TYPE">NUMBER</field>
+                            <value name="TEXT">
+                              <shadow type="text" id="o%X.cMKOSvBgJ1eXwXMi">
+                                <field name="TEXT">Expected Profit [$]</field>
+                              </shadow>
+                            </value>
+                          </block>
+                        </value>
+                        <next>
+                          <block type="variables_set" id="uxd?lV/bx{+!uJ1F)V_t">
+                            <field name="VAR" id="+?xR#m~`yi6^V/FQaRmW" variabletype="">Pola Digit</field>
+                            <value name="VALUE">
+                              <block type="text" id="1#qD1~e$P]G0FQAvqB9}">
+                                <field name="TEXT">12</field>
+                              </block>
+                            </value>
+                            <next>
+                              <block type="variables_set" id="fubu*ZA@YyL-F:}u?y`e">
+                                <field name="VAR" id="R*vClXlb~h/S{xiE.aE|" variabletype="">LDP</field>
+                                <value name="VALUE">
+                                  <block type="text" id="J*eg#MHODz[Y6-G5P%;q">
+                                    <field name="TEXT">3</field>
+                                  </block>
+                                </value>
+                                <next>
+                                  <block type="notify" id="`$op9f#D3@@%Zv[)n#[#">
+                                    <field name="NOTIFICATION_TYPE">success</field>
+                                    <field name="NOTIFICATION_SOUND">silent</field>
+                                    <value name="MESSAGE">
+                                      <shadow type="text" id="j#D`u07+;hZlO*z_:VqH">
+                                        <field name="TEXT"></field>
+                                      </shadow>
+                                      <block type="text" id="fixmsg_ready_0002">
+                                        <field name="TEXT">Settings loaded, bot ready</field>
+                                      </block>
+                                    </value>
+                                  </block>
+                                </next>
+                              </block>
+                            </next>
+                          </block>
+                        </next>
+                      </block>
+                    </next>
+                  </block>
+                </next>
+              </block>
+            </next>
+          </block>
+        </next>
+      </block>
+    </statement>
+    <statement name="SUBMARKET">
+      <block type="tradeOptions" id="x=V33~4Lb|(sLv`J[:Eb">
+        <field name="DURATIONTYPE_LIST">t</field>
+        <field name="CURRENCY_LIST">USD</field>
+        <field name="BARRIEROFFSETTYPE_LIST">+</field>
+        <field name="SECONDBARRIEROFFSETTYPE_LIST">-</field>
+        <value name="DURATION">
+          <shadow type="math_number" id=")l1_4J}YiSDikz2Jf4*}">
+            <field name="NUM">1</field>
+          </shadow>
+        </value>
+        <value name="AMOUNT">
+          <shadow type="math_number" id="ml)25~7^q}3I9}vjf:%K">
+            <field name="NUM">1</field>
+          </shadow>
+          <block type="variables_get" id="-CCY)+9lmk*$],a=lkdY">
+            <field name="VAR" id="g!gQV]+@~w~4f*nT=k5," variabletype="">Stake</field>
+          </block>
+        </value>
+        <value name="PREDICTION">
+          <shadow type="math_number" id="Di!^Y}.C?|q;rJPhZhd[">
+            <field name="NUM">0</field>
+          </shadow>
+          <block type="variables_get" id="rxL7QV5??xDd_M:I]k.M">
+            <field name="VAR" id="R*vClXlb~h/S{xiE.aE|" variabletype="">LDP</field>
+          </block>
+        </value>
+      </block>
+    </statement>
+  </block>
+  <block type="before_purchase" id="i-CIx.(Onm4?ihxzA}Y]" collapsed="true" x="0" y="53">
+    <statement name="BEFOREPURCHASE_STACK">
+      <block type="variables_set" id="u0f^+YLWD-$jud$NmfL.">
+        <field name="VAR" id="{/.b1bxeFdeGV{,,^9me" variabletype="">_arrLD</field>
+        <value name="VALUE">
+          <block type="lists_getSublist" id="Vl0)40KD]WH`OmelCnt4">
+            <mutation at1="true" at2="false"></mutation>
+            <field name="WHERE1">FROM_END</field>
+            <field name="WHERE2">LAST</field>
+            <value name="LIST">
+              <block type="lastDigitList" id="y@L:S|:~%Xlmt[ru!06}"></block>
+            </value>
+            <value name="AT1">
+              <block type="text_length" id="OmxfR~UN3GXpEKDR!I=^">
+                <value name="VALUE">
+                  <shadow type="text" id="PfKm|oKrCG7/R?!GZ6,-">
+                    <field name="TEXT">abc</field>
+                  </shadow>
+                  <block type="variables_get" id="Kw`*%hA72aNJ||(S@r)4">
+                    <field name="VAR" id="+?xR#m~`yi6^V/FQaRmW" variabletype="">Pola Digit</field>
+                  </block>
+                </value>
+              </block>
+            </value>
+          </block>
+        </value>
+        <next>
+          <block type="notify" id="0C}l|kiwC+*-u}?oN[,[">
+            <field name="NOTIFICATION_TYPE">info</field>
+            <field name="NOTIFICATION_SOUND">silent</field>
+            <value name="MESSAGE">
+              <shadow type="text" id="w7:UsA(J_JLRL*b$Fhxd">
+                <field name="TEXT">abc</field>
+              </shadow>
+              <block type="text_join" id="KF0ddQH35R9|BA.MEWCG">
+                <mutation items="4"></mutation>
+                <value name="ADD0">
+                  <block type="text" id="O#2UD~?}6A#R}eU~Qq`j">
+                    <field name="TEXT">Analyzing Pattern Digit &gt;&gt; </field>
+                  </block>
+                </value>
+                <value name="ADD1">
+                  <block type="variables_get" id="]VVr%^LH3l!_[?-Z,S(a">
+                    <field name="VAR" id="+?xR#m~`yi6^V/FQaRmW" variabletype="">Pola Digit</field>
+                  </block>
+                </value>
+                <value name="ADD2">
+                  <block type="text" id=")820:y-gVZ$s=47-o/^[">
+                    <field name="TEXT"> || </field>
+                  </block>
+                </value>
+                <value name="ADD3">
+                  <block type="lists_split" id="qG(yW|^cZf*8q(T3*:x#">
+                    <mutation mode="JOIN"></mutation>
+                    <field name="MODE">JOIN</field>
+                    <value name="INPUT">
+                      <block type="variables_get" id="#vn`S`d204Ij-FfgZWoU">
+                        <field name="VAR" id="{/.b1bxeFdeGV{,,^9me" variabletype="">_arrLD</field>
+                      </block>
+                    </value>
+                    <value name="DELIM">
+                      <shadow type="text" id="aPXiepT1a7u;q1]e;afq">
+                        <field name="TEXT"></field>
+                      </shadow>
+                    </value>
+                  </block>
+                </value>
+              </block>
+            </value>
+            <next>
+              <block type="controls_if" id="2^0oezO+{Z~/U0gpUp$p">
+                <value name="IF0">
+                  <block type="logic_compare" id="5)*BO824_@+GzIPwRs2c">
+                    <field name="OP">EQ</field>
+                    <value name="A">
+                      <block type="lists_split" id="01S}(ib@DtW$:,CGj*fT">
+                        <mutation mode="JOIN"></mutation>
+                        <field name="MODE">JOIN</field>
+                        <value name="INPUT">
+                          <block type="variables_get" id="S*~A`w(=13#]R1Ferm(T">
+                            <field name="VAR" id="{/.b1bxeFdeGV{,,^9me" variabletype="">_arrLD</field>
+                          </block>
+                        </value>
+                        <value name="DELIM">
+                          <shadow type="text" id="[PpgAX!VCb-_R#}b=/B!">
+                            <field name="TEXT"></field>
+                          </shadow>
+                        </value>
+                      </block>
+                    </value>
+                    <value name="B">
+                      <block type="variables_get" id="_{9G~Gxmg2i9P/+fC$QK">
+                        <field name="VAR" id="+?xR#m~`yi6^V/FQaRmW" variabletype="">Pola Digit</field>
+                      </block>
+                    </value>
+                  </block>
+                </value>
+                <statement name="DO0">
+                  <block type="purchase" id="W6q#Z-I3q3d[d3-`S[dS">
+                    <field name="PURCHASE_LIST">DIGITDIFF</field>
+                  </block>
+                </statement>
+              </block>
+            </next>
+          </block>
+        </next>
+      </block>
+    </statement>
+  </block>
+  <block type="after_purchase" id="D^Jz1^n=2vtZku1vBN@;" collapsed="true" x="0" y="106">
+    <statement name="AFTERPURCHASE_STACK">
+      <block type="controls_if" id="ZAOJF!WrEVyaYPYKCXpy">
+        <mutation else="1"></mutation>
+        <value name="IF0">
+          <block type="contract_check_result" id=".qg?Un^$Sbv0}YtFDWm$">
+            <field name="CHECK_RESULT">win</field>
+          </block>
+        </value>
+        <statement name="DO0">
+          <block type="variables_set" id="K`Z}/WH^-YMk9U,r2w5S">
+            <field name="VAR" id="g!gQV]+@~w~4f*nT=k5," variabletype="">Stake</field>
+            <value name="VALUE">
+              <block type="variables_get" id="xES[%w@7f$]gh{85b2~$">
+                <field name="VAR" id="rXG`6#Vv@|wti=.fxP?8" variabletype="">Win Stake</field>
+              </block>
+            </value>
+            <next>
+              <block type="notify" id=")f4{SN5[{2[VN4wpxr:m">
+                <field name="NOTIFICATION_TYPE">success</field>
+                <field name="NOTIFICATION_SOUND">silent</field>
+                <value name="MESSAGE">
+                  <shadow type="text" id="D=3/Ur]`4SH6sN#Jw#B?">
+                    <field name="TEXT"></field>
+                  </shadow>
+                  <block type="text_join" id="fixmsg_win_0003">
+                    <mutation items="2"></mutation>
+                    <value name="ADD0">
+                      <block type="text" id="fixmsg_win_0004">
+                        <field name="TEXT">Win! Total profit: $</field>
+                      </block>
+                    </value>
+                    <value name="ADD1">
+                      <block type="total_profit" id="fixmsg_win_0005"></block>
+                    </value>
+                  </block>
+                </value>
+              </block>
+            </next>
+          </block>
+        </statement>
+        <statement name="ELSE">
+          <block type="variables_set" id="x4l0:eOT7dr9aUmQ%_|!">
+            <field name="VAR" id="g!gQV]+@~w~4f*nT=k5," variabletype="">Stake</field>
+            <value name="VALUE">
+              <block type="math_arithmetic" id="Z;I=rcr4ua.w;7g?K-OQ">
+                <field name="OP">MULTIPLY</field>
+                <value name="A">
+                  <shadow type="math_number" id="f;ooOfRknTT{4am3*m8g">
+                    <field name="NUM">1</field>
+                  </shadow>
+                  <block type="variables_get" id="uEfbX..Qo.*CIkXNDY:!">
+                    <field name="VAR" id="g!gQV]+@~w~4f*nT=k5," variabletype="">Stake</field>
+                  </block>
+                </value>
+                <value name="B">
+                  <shadow type="math_number" id="Xy~FA;swY?z?GZ/t/oPP">
+                    <field name="NUM">11</field>
+                  </shadow>
+                </value>
+              </block>
+            </value>
+            <next>
+              <block type="notify" id="-~+,NV1j/F[7Jb#D+8OE">
+                <field name="NOTIFICATION_TYPE">warn</field>
+                <field name="NOTIFICATION_SOUND">silent</field>
+                <value name="MESSAGE">
+                  <shadow type="text" id="Bb{A|SXq~Easw0?2PV6n">
+                    <field name="TEXT"></field>
+                  </shadow>
+                  <block type="text_join" id="fixmsg_loss_0006">
+                    <mutation items="2"></mutation>
+                    <value name="ADD0">
+                      <block type="text" id="fixmsg_loss_0007">
+                        <field name="TEXT">Loss. Next stake: $</field>
+                      </block>
+                    </value>
+                    <value name="ADD1">
+                      <block type="variables_get" id="fixmsg_loss_0008">
+                        <field name="VAR" id="g!gQV]+@~w~4f*nT=k5," variabletype="">Stake</field>
+                      </block>
+                    </value>
+                  </block>
+                </value>
+              </block>
+            </next>
+          </block>
+        </statement>
+        <next>
+          <block type="controls_if" id="tb+=wcI#!C-yI0)J+Ddg">
+            <mutation else="1"></mutation>
+            <value name="IF0">
+              <block type="logic_compare" id="f!Kp*t2-9=i1E`X*LW`Y">
+                <field name="OP">LT</field>
+                <value name="A">
+                  <block type="total_profit" id="r=0HqgmE2IMB_T$-`j|}"></block>
+                </value>
+                <value name="B">
+                  <block type="variables_get" id="j=.FI*24~VjftrCk]e=p">
+                    <field name="VAR" id="K6X;=}F}dKizq08n4x^5" variabletype="">Expected Profit</field>
+                  </block>
+                </value>
+              </block>
+            </value>
+            <statement name="DO0">
+              <block type="trade_again" id="c)S|KjoQdXc8l#J@5z3P"></block>
+            </statement>
+            <statement name="ELSE">
+              <block type="text_print" id="t/@,e2{d[8!J-oQm?dgd">
+                <value name="TEXT">
+                  <shadow type="text" id="T6Wis5|q2sV.JN0zU!b$">
+                    <field name="TEXT">abc</field>
+                  </shadow>
+                  <block type="text_join" id="X,OCaW]54)ENt*2)Jao/">
+                    <mutation items="2"></mutation>
+                    <value name="ADD0">
+                      <block type="text" id="(t/(Q?byKsqvizK1c,/:">
+                        <field name="TEXT">Done! Take Profit $</field>
+                      </block>
+                    </value>
+                    <value name="ADD1">
+                      <block type="total_profit" id="QLOI]93-%-)Mr+=QD5#n"></block>
+                    </value>
+                  </block>
+                </value>
+              </block>
+            </statement>
+          </block>
+        </next>
+      </block>
+    </statement>
+  </block>
+</xml>
+</script>
 <script>
 /* Same rules as the three bots. Under setups mirror the over ones: digit d becomes 9-d. */
 const Engine=(()=>{
@@ -1421,11 +1814,12 @@ if(typeof module!=='undefined')module.exports=Engine;
 <script>
 const MARKETS={R_10:'Volatility 10',R_25:'Volatility 25',R_50:'Volatility 50',R_75:'Volatility 75',R_100:'Volatility 100','1HZ10V':'Volatility 10 (1s)','1HZ25V':'Volatility 25 (1s)','1HZ50V':'Volatility 50 (1s)','1HZ75V':'Volatility 75 (1s)','1HZ100V':'Volatility 100 (1s)'};
 const URLS=['wss://api.derivws.com/trading/v1/options/ws/public','wss://ws.derivws.com/websockets/v3?app_id=1089'];
-const DEF={recent:100,window:1000,cap:10.5,one:9.5,lead:.5,edge:.3,drop:1,dropTicks:50,rise:.2,riseTicks:10};
+const DEF={dShare:8.5,dGap:.5,recent:100,window:1000,cap:10.5,one:9.5,lead:.5,edge:.3,drop:1,dropTicks:50,rise:.2,riseTicks:10};
 const KEEP=1600, fits=(k,b)=>b===3||(k[0]==='o'?+k[1]:9-k[1])<=2, BOTS={1:'Bot 1 · Low digit',2:'Bot 2 · Rise',3:'Bot 3 · Least digit'};
 const $=id=>document.getElementById(id);
 let cfg=structuredClone(DEF);
 try{const s=JSON.parse(localStorage.getItem('under7-3bots-cfg'));if(s)cfg={...cfg,...s}}catch(e){}
+let diffPending=[],diffJournal=[];
 let data={},picked=['o1','o2','u8','u7'],bots=[1,2,3],pinned=null,sound=false,sim=false,ws,timer,urlN=0,journal=[],pending=[],audio;
 
 function results(){
@@ -1435,6 +1829,37 @@ function results(){
     for(const key of picked)for(const bot of bots)if(fits(key,bot))out.push({sym,...Engine.analyse(d.digits,key,bot,cfg)});
   }
   return out.sort((a,b)=>b.score-a.score);
+}
+/* Bot 4: Differs. Prediction digit = least frequent digit in the window; pattern = most frequent two-digit sequence. */
+function analyseDiffer(all,cfg){
+  const end=all.length-1,W=Math.min(cfg.window,all.length),a=all.slice(-W);
+  const c=Array(10).fill(0);for(const d of a)c[d]++;
+  const order=[...c.keys()].sort((x,y)=>c[x]-c[y]),pred=order[0],share=100*c[pred]/W,gap=100*(c[order[1]]-c[pred])/W;
+  const recentN=a.slice(-cfg.dropTicks).filter(d=>d===pred).length,maxRecent=Math.round(cfg.dropTicks*.1);
+  const pc={};for(let i=1;i<a.length;i++){const k=''+a[i-1]+a[i];pc[k]=(pc[k]||0)+1}
+  const pattern=Object.keys(pc).sort((x,y)=>pc[y]-pc[x]||(x<y?-1:1))[0]||'00';
+  const checks=[
+    {ok:share<cfg.dShare,label:`Digit ${pred} share below ${cfg.dShare}%`,note:`${share.toFixed(1)}%`},
+    {ok:gap>=cfg.dGap,label:`Next lowest digit ${cfg.dGap}% higher`,note:`gap ${gap.toFixed(1)}`},
+    {ok:recentN<=maxRecent,label:`Digit ${pred} at most ${maxRecent} times in last ${cfg.dropTicks} ticks`,note:`${recentN} times`}
+  ];
+  const trigger=all.length>1&&''+all[end-1]+all[end]===pattern;
+  checks.push({ok:trigger,label:`Last two ticks are ${pattern}`,note:`now ${all.length>1?''+all[end-1]+all[end]:'-'}`});
+  const statsOk=checks.slice(0,3).every(k=>k.ok)&&all.length>=cfg.window;
+  const state=!statsOk?'none':trigger?'enter':'armed';
+  let trades=0,w=0;
+  for(let i=Math.max(W-1,end-cfg.recent);i<end;i++){if(i>0&&''+all[i-1]+all[i]===pattern){trades++;if(all[i+1]!==pred)w++}}
+  const passed=checks.filter(k=>k.ok).length,rate=trades?w/trades:0;
+  return {pred,pattern,share,state,checks,passed,total:checks.length,trades,wins:w,rate,score:(statsOk?10000:0)+(trades>=5?1000:0)+rate*100+trades/10000+passed/100000};
+}
+function renderDiffer(){
+  const out=[];
+  for(const [sym,d] of Object.entries(data)){if(d.digits.length<cfg.window)continue;out.push({sym,...analyseDiffer(d.digits,cfg)})}
+  out.sort((x,y)=>y.score-x.score);
+  $('dcards').innerHTML=out.map(r=>`<div class="card ${r.state}"><strong>${MARKETS[r.sym]}</strong><small>Prediction ${r.pred} · share ${r.share.toFixed(1)}%</small><small>Pattern <b>${r.pattern}</b> · ${r.trades>=5?`${Math.round(100*r.rate)}% (${r.wins}/${r.trades})`:'too few entries'}</small><small>${r.passed}/${r.total} rules</small><span class="badge ${r.state}">${WORD[r.state]}</span></div>`).join('');
+  const done=diffJournal.length,won=diffJournal.filter(j=>j.win).length;
+  $('dscore').textContent=out.length?(done?`${won} won of ${done} (${(100*won/done).toFixed(0)}%). Random chance for Differs: 90%. Set Bot 4 Pola Digit to the pattern and LDP to the prediction digit.`:'No Differs signals yet. Set Bot 4 Pola Digit to the pattern and LDP to the prediction digit.'):'Collecting ticks…';
+  $('dlog').innerHTML=diffJournal.slice(0,12).map(j=>`<tr><td>${j.time}</td><td>${MARKETS[j.sym]}</td><td>Differs ${j.pred} · pattern ${j.pattern}</td><td>${j.next}</td><td style="color:var(--${j.win?'teal':'rose'})">${j.win?'Won':'Lost'}</td></tr>`).join('');
 }
 const name=r=>(r.side==='over'?'Over ':'Under ')+r.barrier;
 const pct=r=>r.trades>=5?`${Math.round(100*r.rate)}% (${r.wins}/${r.trades})`:'too few entries';
@@ -1447,7 +1872,12 @@ function onTick(sym,digit){
     if(p.sym!==sym)return true;
     p.next=digit;p.win=p.side==='over'?digit>p.barrier:digit<p.barrier;journal.unshift(p);journal.length=Math.min(journal.length,2000);return false;
   });
+  diffPending=diffPending.filter(p=>{
+    if(p.sym!==sym)return true;
+    p.next=digit;p.win=digit!==p.pred;diffJournal.unshift(p);diffJournal.length=Math.min(diffJournal.length,2000);return false;
+  });
   d.digits.push(digit);if(d.digits.length>KEEP)d.digits.shift();
+  {const dr=analyseDiffer(d.digits,{...cfg,recent:0});if(dr.state==='enter'){diffPending.push({sym,pred:dr.pred,pattern:dr.pattern,time:new Date().toLocaleTimeString()});beep()}}
   for(const key of picked)for(const bot of bots){
     if(!fits(key,bot))continue;
     const r=Engine.analyse(d.digits,key,bot,{...cfg,recent:0});
@@ -1459,6 +1889,7 @@ let queued=false;
 function schedule(){if(!queued){queued=true;setTimeout(()=>{queued=false;render()},120)}}
 
 function render(){
+  renderDiffer();
   const all=results();
   const best={};for(const r of all)if(!best[r.sym])best[r.sym]=r;
   const ranked=Object.values(best);
@@ -1491,7 +1922,7 @@ function beep(){
 
 const lastDigit=(q,pip)=>+Number(q).toFixed(pip).slice(-1);
 function status(t,live){$('status').textContent=t;$('status').className=live?'live':''}
-function stop(){clearTimeout(timer);clearInterval(timer);if(ws){ws.onclose=ws.onmessage=ws.onopen=null;ws.close();ws=null}data={};pending=[];journal=[];pinned=null}
+function stop(){clearTimeout(timer);clearInterval(timer);if(ws){ws.onclose=ws.onmessage=ws.onopen=null;ws.close();ws=null}data={};pending=[];journal=[];diffPending=[];diffJournal=[];pinned=null}
 
 function connect(){
   stop();status('Connecting…');render();
@@ -1526,7 +1957,7 @@ function chips(){
   $('sides').innerHTML=[['o1','Over 1'],['o2','Over 2'],['o3','Over 3'],['o4','Over 4'],['u8','Under 8'],['u7','Under 7'],['u6','Under 6'],['u5','Under 5']].map(([k,l])=>`<button data-key="${k}" aria-pressed="${picked.includes(k)}">${l}</button>`).join('')+Object.entries(BOTS).map(([k,l])=>`<button data-bot="${k}" aria-pressed="${bots.includes(+k)}">${l}</button>`).join('');
 }
 function settings(){
-  const f=[['cap','All of 012 / 789 below %',8,13,.1],['one','One of them below %',7,12,.1],['lead','Green bar lead %',0,3,.1],['edge','Share above random by %',0,3,.1],['drop','Avoid: drop of %',.3,5,.1],['dropTicks','Drop measured over ticks',10,200,10],['rise','Bot 2: rise of %',.1,2,.1],['riseTicks','Bot 2: rise over ticks',2,100,1]];
+  const f=[['cap','All of 012 / 789 below %',8,13,.1],['one','One of them below %',7,12,.1],['lead','Green bar lead %',0,3,.1],['edge','Share above random by %',0,3,.1],['drop','Avoid: drop of %',.3,5,.1],['dropTicks','Drop measured over ticks',10,200,10],['dShare','Bot 4: prediction digit below %',6,10,.1],['dGap','Bot 4: next digit higher by %',0,3,.1],['rise','Bot 2: rise of %',.1,2,.1],['riseTicks','Bot 2: rise over ticks',2,100,1]];
   $('settings').innerHTML=f.map(([k,l,a,b,s])=>`<label>${l}<input type="number" data-k="${k}" min="${a}" max="${b}" step="${s}" value="${cfg[k]}"></label>`).join('')+'<br><button id="reset" style="margin-top:10px">Reset to defaults</button>';
 }
 function save(){try{localStorage.setItem('under7-3bots-cfg',JSON.stringify(cfg))}catch(e){}}
