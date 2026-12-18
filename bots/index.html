@@ -395,6 +395,7 @@ body.nav-collapsed #sideNav a:focus-visible:after{content:attr(href);position:ab
  <a href="#cards"><span class="nav-dot"></span>Markets</a>
  <a href="#score"><span class="nav-dot"></span>Session journal</a>
  <a href="#differ"><span class="nav-dot"></span>Differs</a>
+ <a href="#xxxx"><span class="nav-dot"></span>xxxx</a>
  <a href="#bots"><span class="nav-dot"></span>Bots</a>
  <div class="nav-label">Preferences</div>
  <a href="#settings"><span class="nav-dot"></span>Settings</a>
@@ -436,6 +437,12 @@ body.nav-collapsed #sideNav a:focus-visible:after{content:attr(href);position:ab
   <div id="dscore" style="margin-bottom:8px">Collecting ticks…</div>
   <div class="cards" id="dcards"></div>
   <table><thead><tr><th>Time</th><th>Market</th><th>Trade</th><th>Next digit</th><th>Result</th></tr></thead><tbody id="dlog"></tbody></table>
+</div>
+
+<div class="glass" id="xxxx" style="margin-top:18px">
+  <h2>xxxx</h2>
+  <div id="xscore" style="margin-bottom:8px">Collecting ticks…</div>
+  <div class="cards" id="xcards"></div>
 </div>
 
 <div class="glass" id="bots" style="margin-top:18px"><h2>Bots for Deriv Bot</h2><p style="margin:10px 0 6px"><button data-dl="1">Download Bot 1 - Low Digit Entry</button><br><small style="color:var(--dim)">Entry only, no analysis inside the bot. Over 1/2 or Under 8/7: set Side and Entry Digit from this site, and it buys when the ticker lands on that digit.</small></p><p style="margin:10px 0 6px"><button data-dl="2">Download Bot 2 - Rise Flowstate</button><br><small style="color:var(--dim)">Flowstate. Checks the +0.2% rise once (light check on the newest ticks), then buys every tick until target profit or stop loss.</small></p><p style="margin:10px 0 6px"><button data-dl="3">Download Bot 3 - Over Under Least Digit</button><br><small style="color:var(--dim)">Over or Under, your choice. Buys when another losing digit is followed by the least digit (Over 2, least 1: 01, 21, 021, 201). Set Side, Prediction 1 and 2, and the Over/Under Entry Digit from this site. Side By Side alternates over and under.</small></p><p style="margin:10px 0 6px"><button data-dl="4">Download Bot 4 - Differs Entry</button><br><small style="color:var(--dim)">Entry only, no analysis inside the bot. Pick the market in Trade parameters, then set Prediction, Pattern Prev and Pattern Now from the Differs analysis on this site. It buys Differs when the last two ticks match the pattern, multiplies the stake by the Martingale Factor after a loss, and stops at Target Profit or Stop Loss.</small></p></div>
@@ -1487,6 +1494,28 @@ function renderDiffer(){
   $('dscore').textContent=out.length?(done?`${won} won of ${done} (${(100*won/done).toFixed(0)}%). Random chance for Differs: 90%. Bot 4 settings: Prediction, Pattern Prev, Pattern Now.`:'No Differs signals yet. Bot 4 settings: Prediction, Pattern Prev, Pattern Now.'):'Collecting ticks…';
   $('dlog').innerHTML=diffJournal.slice(0,12).map(j=>`<tr><td>${j.time}</td><td>${MARKETS[j.sym]}</td><td>Differs ${j.pred} · pattern ${j.pattern}</td><td>${j.next}</td><td style="color:var(--${j.win?'teal':'rose'})">${j.win?'Won':'Lost'}</td></tr>`).join('');
 }
+/* xxxx: each market gets two Differs digits (its two least frequent), ranked by recent win rate. */
+function analyseXxxx(all,cfg){
+  const end=all.length-1,W=Math.min(cfg.window,all.length),a=all.slice(-W);
+  const c=Array(10).fill(0);for(const d of a)c[d]++;
+  const order=[...c.keys()].sort((x,y)=>c[x]-c[y]||x-y),maxRecent=Math.round(cfg.dropTicks*.1);
+  const rec=all.slice(-cfg.dropTicks);
+  const digits=[order[0],order[1]].map(d=>{
+    let n=0,w=0;for(let i=Math.max(0,end-cfg.recent);i<end;i++){n++;if(all[i+1]!==d)w++}
+    const share=100*c[d]/W,hot=rec.filter(x=>x===d).length;
+    return {d,share,n,w,rate:n?w/n:0,ok:share<cfg.dShare&&hot<=maxRecent};
+  });
+  const pass=digits.every(x=>x.ok)&&all.length>=cfg.window;
+  const rate=digits.reduce((t,x)=>t+x.rate,0)/2;
+  return {digits,rate,pass,score:(pass?10000:0)+rate*100+(digits[0].ok+digits[1].ok)/100};
+}
+function renderXxxx(){
+  const out=[];
+  for(const [sym,d] of Object.entries(data)){if(d.digits.length<cfg.window)continue;out.push({sym,...analyseXxxx(d.digits,cfg)})}
+  out.sort((x,y)=>y.score-x.score);
+  $('xcards').innerHTML=out.map((r,i)=>`<div class="card ${r.pass?'enter':''}"><strong>#${i+1} ${MARKETS[r.sym]}</strong><small>Differs <b>${r.digits[0].d}</b> and <b>${r.digits[1].d}</b></small><small>Win rate ${Math.round(100*r.rate)}% over last ${cfg.recent} ticks</small><small>${r.digits.map(x=>`${x.d}: ${Math.round(100*x.rate)}% (${x.w}/${x.n})`).join(' · ')}</small><small>Shares ${r.digits.map(x=>x.share.toFixed(1)+'%').join(' / ')}</small><span class="badge ${r.pass?'enter':''}">${r.pass?'rules pass':'rules not met'}</span></div>`).join('');
+  $('xscore').textContent=out.length?'Markets ranked by win rate of their two Differs digits. Set the bot to the top market and use these two digits as its predictions. The bot buys every tick, so there is no entry signal.':'Collecting ticks…';
+}
 const name=r=>(r.side==='over'?'Over ':'Under ')+r.barrier;
 const pct=r=>r.trades>=5?`${Math.round(100*r.rate)}% (${r.wins}/${r.trades})`:'too few entries';
 const WORD={enter:'enter now',armed:'rules pass, wait',none:'rules not met'};
@@ -1515,7 +1544,7 @@ let queued=false;
 function schedule(){if(!queued){queued=true;setTimeout(()=>{queued=false;render()},120)}}
 
 function render(){
-  renderDiffer();
+  renderDiffer();renderXxxx();
   const all=results();
   const best={};for(const r of all)if(!best[r.sym])best[r.sym]=r;
   const ranked=Object.values(best);
