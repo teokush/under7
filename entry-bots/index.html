@@ -1,0 +1,1065 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<title>Entry Bots Market Analysis</title>
+<style>
+:root{--bg:#090b15;--ink:#d8dbe8;--dim:#8b90a8;--teal:#82b5ae;--lav:#a099c6;--rose:#c08a95;--sand:#c6b089;--glass:rgba(150,160,205,.07);--line:rgba(180,190,230,.14)}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--ink);font:14px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;min-height:100vh;
+background-image:radial-gradient(60vw 50vh at 12% 8%,rgba(105,92,160,.22),transparent 70%),radial-gradient(55vw 55vh at 92% 40%,rgba(70,130,135,.16),transparent 70%),radial-gradient(70vw 45vh at 40% 105%,rgba(145,90,115,.15),transparent 70%);background-attachment:fixed}
+main{max-width:1100px;margin:auto;padding:18px 16px 40px}
+h1{font-size:20px;letter-spacing:.12em;text-transform:uppercase}
+h2{font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--lav);margin-bottom:10px}
+.glass{background:var(--glass);border:1px solid var(--line);border-radius:16px;padding:16px;margin-top:14px;backdrop-filter:blur(8px)}
+.dim,small{color:var(--dim)}
+button{font:inherit;color:var(--ink);background:var(--glass);border:1px solid var(--line);border-radius:999px;padding:7px 14px;cursor:pointer}
+button[aria-pressed=true]{border-color:var(--teal);color:var(--teal);background:rgba(130,181,174,.12)}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
+.tabs button{flex:1 1 150px;border-radius:12px;padding:11px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}
+.card{display:block;text-align:left;border-radius:14px;padding:12px}
+.card strong{display:block}.card small{display:block}.card small small{display:inline}
+.card.sel{border-color:var(--lav)}
+.big{font-size:24px;color:var(--teal)}
+.badge{display:inline-block;border-radius:999px;padding:1px 9px;border:1px solid var(--line);font-size:12px;color:var(--dim);margin-top:6px}
+.badge.enter{color:var(--bg);background:var(--teal);border-color:var(--teal)}
+.badge.armed{color:var(--sand);border-color:var(--sand)}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+th,td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}
+th{color:var(--dim);font-weight:500}
+.bars{display:grid;grid-template-columns:repeat(10,1fr);gap:5px;align-items:end;height:140px;margin:8px 0}
+.bar{display:flex;flex-direction:column;justify-content:end;align-items:center;font-size:11px;color:var(--dim)}
+.bar i{display:block;width:100%;border-radius:6px 6px 0 0;background:var(--teal);opacity:.6}
+.bar.lose i{background:var(--rose)}.bar.cur b{color:var(--sand);border-bottom:2px solid var(--sand)}
+.tape span{display:inline-block;width:22px;text-align:center;border-radius:6px;margin:2px;background:rgba(192,138,149,.22)}
+.tape span.up{background:rgba(130,181,174,.22)}
+.warn{border-color:rgba(198,176,137,.4)}
+#status.live{color:var(--teal)}
+</style>
+</head>
+<body>
+<main>
+<h1>Entry Bots · Market Analysis</h1>
+<div class="row"><span id="status" class="dim">Connecting…</span><button id="sim" aria-pressed="false">Practice feed</button><button id="sound" aria-pressed="false">Sound alert</button></div>
+
+<div class="row tabs" id="tabs"></div>
+<section class="glass">
+  <h2 id="botName"></h2>
+  <p id="rule"></p>
+  <div class="row" id="opts"></div>
+  <div class="row" id="ranks"></div>
+</section>
+
+<section class="glass" id="best" aria-live="polite"></section>
+
+<section class="glass"><h2>Markets, best first</h2><div class="grid" id="cards"></div></section>
+
+<section class="glass"><h2 id="detailTitle">Selected market</h2>
+  <div class="scroll"><table><thead><tr id="thead"></tr></thead><tbody id="tbody"></tbody></table></div>
+  <p class="dim" style="margin-top:8px">Each cell is win rate (wins/entries) for entries found in that many recent ticks.</p>
+  <div class="bars" id="bars"></div><div class="tape" id="tape"></div>
+</section>
+
+<section class="glass"><h2>Live signals for this bot</h2><p id="score" class="dim">No signals yet.</p>
+  <div class="scroll"><table><thead><tr><th>Time</th><th>Market</th><th>Trade</th><th>Next digit</th><th>Result</th></tr></thead><tbody id="log"></tbody></table></div></section>
+
+<section class="glass"><h2>Bots for Deriv Bot</h2>
+  <div class="row"><button data-dl="1">Download Bot 1</button><button data-dl="2">Download Bot 2</button><button data-dl="3">Download Bot 3</button></div>
+  <p style="margin-top:10px">Set the market in Trade parameters and the <b>Side</b> variable (both, over or under) to what this page shows.</p></section>
+
+<section class="glass warn"><small>Deriv synthetic digits are random, so a high recent win rate does not raise the chance of the next trade. Random chance is 80% for Over 1 and Under 8, and 70% for Over 2 and Under 7, and payouts are priced so that losses outweigh wins over time. Short windows such as 50 ticks often hold only a few entries. Martingale can lose a whole balance quickly. This page only reads public prices and cannot trade. Test on a demo account.</small></section>
+</main>
+<script type="application/xml" id="xml1" data-name="Bot 1 - Win Streak Entry.xml">
+<xml xmlns="http://www.w3.org/1999/xhtml" is_dbot="true" collection="false">
+  <variables>
+    <variable type="" id="var_tp" islocal="false" iscloud="false">Target Profit</variable>
+    <variable type="" id="var_sl" islocal="false" iscloud="false">Stop Loss</variable>
+    <variable type="" id="var_is" islocal="false" iscloud="false">Initial Stake</variable>
+    <variable type="" id="var_p1" islocal="false" iscloud="false">Over Prediction 1</variable>
+    <variable type="" id="var_u1" islocal="false" iscloud="false">Under Prediction 1</variable>
+    <variable type="" id="var_p2" islocal="false" iscloud="false">Over Prediction 2</variable>
+    <variable type="" id="var_u2" islocal="false" iscloud="false">Under Prediction 2</variable>
+    <variable type="" id="var_mf" islocal="false" iscloud="false">Martingale Factor</variable>
+    <variable type="" id="var_rr" islocal="false" iscloud="false">Recovery Runs</variable>
+    <variable type="" id="var_stake" islocal="false" iscloud="false">Stake</variable>
+    <variable type="" id="var_cp" islocal="false" iscloud="false">Current Prediction</variable>
+    <variable type="" id="var_ct" islocal="false" iscloud="false">Current Type</variable>
+    <variable type="" id="var_left" islocal="false" iscloud="false">Runs Left</variable>
+    <variable type="" id="var_profit" islocal="false" iscloud="false">Profit</variable>
+    <variable type="" id="var_rec" islocal="false" iscloud="false">In Recovery</variable>
+    <variable type="" id="var_first" islocal="false" iscloud="false">First Trade Done</variable>
+    <variable type="" id="var_sig" islocal="false" iscloud="false">Signal</variable>
+    <variable type="" id="var_need" islocal="false" iscloud="false">Digits Needed</variable>
+    <variable type="" id="var_ob" islocal="false" iscloud="false">Over Limit</variable>
+    <variable type="" id="var_ub" islocal="false" iscloud="false">Under Limit</variable>
+    <variable type="" id="var_dl" islocal="false" iscloud="false">Digits</variable>
+    <variable type="" id="var_d" islocal="false" iscloud="false">Digit</variable>
+    <variable type="" id="var_k" islocal="false" iscloud="false">Pos</variable>
+    <variable type="" id="var_lo" islocal="false" iscloud="false">Low Count</variable>
+    <variable type="" id="var_hi" islocal="false" iscloud="false">High Count</variable>
+    <variable type="" id="var_msg" islocal="false" iscloud="false">Message</variable>
+    <variable type="" id="var_side" islocal="false" iscloud="false">Side</variable>
+    <variable type="" id="var_wc" islocal="false" iscloud="false">Win Count</variable>
+    <variable type="" id="var_lc" islocal="false" iscloud="false">Lose Count</variable>
+    <variable type="" id="var_ph" islocal="false" iscloud="false">Phase</variable>
+    <variable type="" id="var_il" islocal="false" iscloud="false">Is Losing</variable>
+    <variable type="" id="var_ws" islocal="false" iscloud="false">Win Streak</variable>
+  </variables>
+  <block type="trade_definition" id="td" deletable="false" x="0" y="0">
+    <statement name="TRADE_OPTIONS">
+      <block type="trade_definition_market" id="td_market" deletable="false" movable="false">
+        <field name="MARKET_LIST">synthetic_index</field>
+        <field name="SUBMARKET_LIST">random_index</field>
+        <field name="SYMBOL_LIST">R_100</field>
+        <next>
+          <block type="trade_definition_tradetype" id="td_type" deletable="false" movable="false">
+            <field name="TRADETYPECAT_LIST">digits</field>
+            <field name="TRADETYPE_LIST">overunder</field>
+            <next>
+              <block type="trade_definition_contracttype" id="td_contract" deletable="false" movable="false">
+                <field name="TYPE_LIST">both</field>
+                <next>
+                  <block type="trade_definition_candleinterval" id="td_candle" deletable="false" movable="false">
+                    <field name="CANDLEINTERVAL_LIST">60</field>
+                    <next>
+                      <block type="trade_definition_restartbuysell" id="td_restart" deletable="false" movable="false">
+                        <field name="TIME_MACHINE_ENABLED">FALSE</field>
+                        <next>
+                          <block type="trade_definition_restartonerror" id="td_error" deletable="false" movable="false">
+                            <field name="RESTARTONERROR">TRUE</field>
+                          </block>
+                        </next>
+                      </block>
+                    </next>
+                  </block>
+                </next>
+              </block>
+            </next>
+          </block>
+        </next>
+      </block>
+    </statement>
+    <statement name="INITIALIZATION"><block type="variables_set" id="n30"><field name="VAR" id="var_tp" variabletype="">Target Profit</field><value name="VALUE"><block type="math_number" id="n1"><field name="NUM">10</field></block></value><next><block type="variables_set" id="n29"><field name="VAR" id="var_sl" variabletype="">Stop Loss</field><value name="VALUE"><block type="math_number" id="n2"><field name="NUM">100</field></block></value><next><block type="variables_set" id="n28"><field name="VAR" id="var_is" variabletype="">Initial Stake</field><value name="VALUE"><block type="math_number" id="n3"><field name="NUM">1</field></block></value><next><block type="variables_set" id="n27"><field name="VAR" id="var_p1" variabletype="">Over Prediction 1</field><value name="VALUE"><block type="math_number" id="n4"><field name="NUM">1</field></block></value><next><block type="variables_set" id="n26"><field name="VAR" id="var_u1" variabletype="">Under Prediction 1</field><value name="VALUE"><block type="math_number" id="n5"><field name="NUM">8</field></block></value><next><block type="variables_set" id="n25"><field name="VAR" id="var_p2" variabletype="">Over Prediction 2</field><value name="VALUE"><block type="math_number" id="n6"><field name="NUM">2</field></block></value><next><block type="variables_set" id="n24"><field name="VAR" id="var_u2" variabletype="">Under Prediction 2</field><value name="VALUE"><block type="math_number" id="n7"><field name="NUM">7</field></block></value><next><block type="variables_set" id="n23"><field name="VAR" id="var_mf" variabletype="">Martingale Factor</field><value name="VALUE"><block type="math_number" id="n8"><field name="NUM">2</field></block></value><next><block type="variables_set" id="n22"><field name="VAR" id="var_rr" variabletype="">Recovery Runs</field><value name="VALUE"><block type="math_number" id="n9"><field name="NUM">2</field></block></value><next><block type="variables_set" id="s0"><field name="VAR" id="var_side" variabletype="">Side</field><value name="VALUE"><block type="text" id="e1"><field name="TEXT">both</field></block></value><next><block type="variables_set" id="s1"><field name="VAR" id="var_ws" variabletype="">Win Streak</field><value name="VALUE"><block type="math_number" id="e2"><field name="NUM">7</field></block></value><next><block type="variables_set" id="n20"><field name="VAR" id="var_stake" variabletype="">Stake</field><value name="VALUE"><block type="variables_get" id="n11"><field name="VAR" id="var_is" variabletype="">Initial Stake</field></block></value><next><block type="variables_set" id="n19"><field name="VAR" id="var_left" variabletype="">Runs Left</field><value name="VALUE"><block type="math_number" id="n12"><field name="NUM">0</field></block></value><next><block type="variables_set" id="n18"><field name="VAR" id="var_profit" variabletype="">Profit</field><value name="VALUE"><block type="math_number" id="n13"><field name="NUM">0</field></block></value><next><block type="variables_set" id="n17"><field name="VAR" id="var_rec" variabletype="">In Recovery</field><value name="VALUE"><block type="logic_boolean" id="n14"><field name="BOOL">FALSE</field></block></value><next><block type="variables_set" id="n16"><field name="VAR" id="var_first" variabletype="">First Trade Done</field><value name="VALUE"><block type="logic_boolean" id="n15"><field name="BOOL">FALSE</field></block></value></block></next></block></next></block></next></block></next></block></next></block></next></block></next></block></next></block></next></block></next></block></next></block></next></block></next></block></next></block></next></block></statement>
+    <statement name="SUBMARKET"><block type="variables_set" id="e40"><field name="VAR" id="var_ob" variabletype="">Over Limit</field><value name="VALUE"><block type="variables_get" id="e3"><field name="VAR" id="var_p1" variabletype="">Over Prediction 1</field></block></value><next><block type="variables_set" id="e39"><field name="VAR" id="var_ub" variabletype="">Under Limit</field><value name="VALUE"><block type="variables_get" id="e4"><field name="VAR" id="var_u1" variabletype="">Under Prediction 1</field></block></value><next><block type="variables_set" id="e38"><field name="VAR" id="var_need" variabletype="">Digits Needed</field><value name="VALUE"><block type="variables_get" id="e5"><field name="VAR" id="var_l1" variabletype="">Losing Digits 1</field></block></value><next><block type="controls_if" id="e37"><value name="IF0"><block type="logic_compare" id="e8"><field name="OP">EQ</field><value name="A"><block type="variables_get" id="e6"><field name="VAR" id="var_rec" variabletype="">In Recovery</field></block></value><value name="B"><block type="logic_boolean" id="e7"><field name="BOOL">TRUE</field></block></value></block></value><statement name="DO0"><block type="variables_set" id="e14"><field name="VAR" id="var_ob" variabletype="">Over Limit</field><value name="VALUE"><block type="variables_get" id="e9"><field name="VAR" id="var_p2" variabletype="">Over Prediction 2</field></block></value><next><block type="variables_set" id="e13"><field name="VAR" id="var_ub" variabletype="">Under Limit</field><value name="VALUE"><block type="variables_get" id="e10"><field name="VAR" id="var_u2" variabletype="">Under Prediction 2</field></block></value><next><block type="variables_set" id="e12"><field name="VAR" id="var_need" variabletype="">Digits Needed</field><value name="VALUE"><block type="variables_get" id="e11"><field name="VAR" id="var_l2" variabletype="">Losing Digits 2</field></block></value></block></next></block></next></block></statement><next><block type="controls_if" id="e36"><mutation else="1"></mutation><value name="IF0"><block type="logic_compare" id="e17"><field name="OP">EQ</field><value name="A"><block type="variables_get" id="e15"><field name="VAR" id="var_side" variabletype="">Side</field></block></value><value name="B"><block type="text" id="e16"><field name="TEXT">both</field></block></value></block></value><statement name="DO0"><block type="controls_if" id="e27"><mutation else="1"></mutation><value name="IF0"><block type="logic_compare" id="e20"><field name="OP">EQ</field><value name="A"><block type="variables_get" id="e18"><field name="VAR" id="var_ct" variabletype="">Current Type</field></block></value><value name="B"><block type="text" id="e19"><field name="TEXT">over</field></block></value></block></value><statement name="DO0"><block type="variables_set" id="e24"><field name="VAR" id="var_ct" variabletype="">Current Type</field><value name="VALUE"><block type="text" id="e21"><field name="TEXT">under</field></block></value></block></statement><statement name="ELSE"><block type="variables_set" id="e23"><field name="VAR" id="var_ct" variabletype="">Current Type</field><value name="VALUE"><block type="text" id="e22"><field name="TEXT">over</field></block></value></block></statement></block></statement><statement name="ELSE"><block type="variables_set" id="e26"><field name="VAR" id="var_ct" variabletype="">Current Type</field><value name="VALUE"><block type="variables_get" id="e25"><field name="VAR" id="var_side" variabletype="">Side</field></block></value></block></statement><next><block type="controls_if" id="e35"><mutation else="1"></mutation><value name="IF0"><block type="logic_compare" id="e30"><field name="OP">EQ</field><value name="A"><block type="variables_get" id="e28"><field name="VAR" id="var_ct" variabletype="">Current Type</field></block></value><value name="B"><block type="text" id="e29"><field name="TEXT">over</field></block></value></block></value><statement name="DO0"><block type="variables_set" id="e34"><field name="VAR" id="var_cp" variabletype="">Current Prediction</field><value name="VALUE"><block type="variables_get" id="e31"><field name="VAR" id="var_ob" variabletype="">Over Limit</field></block></value></block></statement><statement name="ELSE"><block type="variables_set" id="e33"><field name="VAR" id="var_cp" variabletype="">Current Prediction</field><value name="VALUE"><block type="variables_get" id="e32"><field name="VAR" id="var_ub" variabletype="">Under Limit</field></block></value></block></statement><next><block type="trade_definition_tradeoptions" id="n98">
+        <mutation has_first_barrier="false" has_second_barrier="false" has_prediction="true"></mutation>
+        <field name="DURATIONTYPE_LIST">t</field>
+        <value name="DURATION">
+          <shadow type="math_number" id="to_d">
+            <field name="NUM">1</field>
+          </shadow>
+        </value>
+        <value name="AMOUNT">
+          <shadow type="math_number" id="to_a">
+            <field name="NUM">1</field>
+          </shadow>
+          <block type="variables_get" id="to_av">
+            <field name="VAR" id="var_stake" variabletype="">Stake</field>
+          </block>
+        </value>
+        <value name="PREDICTION">
+          <shadow type="math_number" id="to_p">
+            <field name="NUM">1</field>
+          </shadow>
+          <block type="variables_get" id="to_pv">
+            <field name="VAR" id="var_cp" variabletype="">Current Prediction</field>
+          </block>
+        </value>
+      </block></next></block></next></block></next></block></next></block></next></block></next></block></statement>
+  </block>
+  <block type="before_purchase" id="bp" deletable="false" x="0" y="1100">
+    <statement name="BEFOREPURCHASE_STACK"><block type="variables_set" id="e157"><field name="VAR" id="var_sig" variabletype="">Signal</field><value name="VALUE"><block type="text" id="e41"><field name="TEXT">none</field></block></value><next><block type="variables_set" id="e156"><field name="VAR" id="var_dl" variabletype="">Digits</field><value name="VALUE"><block type="lastDigitList" id="e42"></block></value><next><block type="variables_set" id="e155"><field name="VAR" id="var_d" variabletype="">Digit</field><value name="VALUE"><block type="lists_getIndex" id="e44"><mutation statement="false" at="true"></mutation><field name="MODE">GET</field><field name="WHERE">FROM_END</field><value name="VALUE"><block type="variables_get" id="e45"><field name="VAR" id="var_dl" variabletype="">Digits</field></block></value><value name="AT"><block type="math_number" id="e43"><field name="NUM">1</field></block></value></block></value><next><block type="variables_set" id="e154"><field name="VAR" id="var_il" variabletype="">Is Losing</field><value name="VALUE"><block type="logic_boolean" id="e46"><field name="BOOL">FALSE</field></block></value><next><block type="controls_if" id="e153"><mutation else="1"></mutation><value name="IF0"><block type="logic_compare" id="e49"><field name="OP">EQ</field><value name="A"><block type="variables_get" id="e47"><field name="VAR" id="var_ct" variabletype="">Current Type</field></block></value><value name="B"><block type="text" id="e48"><field name="TEXT">over</field></block></value></block></value><statement name="DO0"><block type="controls_if" id="e61"><value name="IF0"><block type="logic_compare" id="e52"><field name="OP">LTE</field><value name="A"><block type="variables_get" id="e50"><field name="VAR" id="var_d" variabletype="">Digit</field></block></value><value name="B"><block type="variables_get" id="e51"><field name="VAR" id="var_ob" variabletype="">Over Limit</field></block></value></block></value><statement name="DO0"><block type="variables_set" id="e54"><field name="VAR" id="var_il" variabletype="">Is Losing</field><value name="VALUE"><block type="logic_boolean" id="e53"><field name="BOOL">TRUE</field></block></value></block></statement></block></statement><statement name="ELSE"><block type="controls_if" id="e60"><value name="IF0"><block type="logic_compare" id="e57"><field name="OP">GTE</field><value name="A"><block type="variables_get" id="e55"><field name="VAR" id="var_d" variabletype="">Digit</field></block></value><value name="B"><block type="variables_get" id="e56"><field name="VAR" id="var_ub" variabletype="">Under Limit</field></block></value></block></value><statement name="DO0"><block type="variables_set" id="e59"><field name="VAR" id="var_il" variabletype="">Is Losing</field><value name="VALUE"><block type="logic_boolean" id="e58"><field name="BOOL">TRUE</field></block></value></block></statement></block></statement><next><block type="controls_if" id="e152"><value name="IF0"><block type="logic_compare" id="e115"><field name="OP">EQ</field><value name="A"><block type="variables_get" id="e113"><field name="VAR" id="var_il" variabletype="">Is Losing</field></block></value><value name="B"><block type="logic_boolean" id="e114"><field name="BOOL">TRUE</field></block></value></block></value><statement name="DO0"><block type="variables_set" id="e130"><field name="VAR" id="var_wc" variabletype="">Win Count</field><value name="VALUE"><block type="math_number" id="e116"><field name="NUM">0</field></block></value><next><block type="variables_set" id="e129"><field name="VAR" id="var_lc" variabletype="">Lose Count</field><value name="VALUE"><block type="math_number" id="e117"><field name="NUM">0</field></block></value><next><block type="variables_set" id="e128"><field name="VAR" id="var_ph" variabletype="">Phase</field><value name="VALUE"><block type="math_number" id="e118"><field name="NUM">1</field></block></value><next><block type="controls_for" id="e127"><field name="VAR" id="var_k" variabletype="">Pos</field><value name="FROM"><block type="math_number" id="e119"><field name="NUM">2</field></block></value><value name="TO"><block type="math_number" id="e120"><field name="NUM">40</field></block></value><value name="BY"><block type="math_number" id="e121"><field name="NUM">1</field></block></value><statement name="DO"><block type="variables_set" id="e125"><field name="VAR" id="var_d" variabletype="">Digit</field><value name="VALUE"><block type="lists_getIndex" id="e63"><mutation statement="false" at="true"></mutation><field name="MODE">GET</field><field name="WHERE">FROM_END</field><value name="VALUE"><block type="variables_get" id="e64"><field name="VAR" id="var_dl" variabletype="">Digits</field></block></value><value name="AT"><block type="variables_get" id="e62"><field name="VAR" id="var_k" variabletype="">Pos</field></block></value></block></value><next><block type="variables_set" id="e124"><field name="VAR" id="var_il" variabletype="">Is Losing</field><value name="VALUE"><block type="logic_boolean" id="e65"><field name="BOOL">FALSE</field></block></value><next><block type="controls_if" id="e123"><mutation else="1"></mutation><value name="IF0"><block type="logic_compare" id="e68"><field name="OP">EQ</field><value name="A"><block type="variables_get" id="e66"><field name="VAR" id="var_ct" variabletype="">Current Type</field></block></value><value name="B"><block type="text" id="e67"><field name="TEXT">over</field></block></value></block></value><statement name="DO0"><block type="controls_if" id="e80"><value name="IF0"><block type="logic_compare" id="e71"><field name="OP">LTE</field><value name="A"><block type="variables_get" id="e69"><field name="VAR" id="var_d" variabletype="">Digit</field></block></value><value name="B"><block type="variables_get" id="e70"><field name="VAR" id="var_ob" variabletype="">Over Limit</field></block></value></block></value><statement name="DO0"><block type="variables_set" id="e73"><field name="VAR" id="var_il" variabletype="">Is Losing</field><value name="VALUE"><block type="logic_boolean" id="e72"><field name="BOOL">TRUE</field></block></value></block></statement></block></statement><statement name="ELSE"><block type="controls_if" id="e79"><value name="IF0"><block type="logic_compare" id="e76"><field name="OP">GTE</field><value name="A"><block type="variables_get" id="e74"><field name="VAR" id="var_d" variabletype="">Digit</field></block></value><value name="B"><block type="variables_get" id="e75"><field name="VAR" id="var_ub" variabletype="">Under Limit</field></block></value></block></value><statement name="DO0"><block type="variables_set" id="e78"><field name="VAR" id="var_il" variabletype="">Is Losing</field><value name="VALUE"><block type="logic_boolean" id="e77"><field name="BOOL">TRUE</field></block></value></block></statement></block></statement><next><block type="controls_if" id="e122"><mutation else="1"></mutation><value name="IF0"><block type="logic_compare" id="e83"><field name="OP">EQ</field><value name="A"><block type="variables_get" id="e81"><field name="VAR" id="var_il" variabletype="">Is Losing</field></block></value><value name="B"><block type="logic_boolean" id="e82"><field name="BOOL">FALSE</field></block></value></block></value><statement name="DO0"><block type="controls_if" id="e107"><value name="IF0"><block type="logic_compare" id="e86"><field name="OP">EQ</field><value name="A"><block type="variables_get" id="e84"><field name="VAR" id="var_ph" variabletype="">Phase</field></block></value><value name="B"><block type="math_number" id="e85"><field name="NUM">1</field></block></value></block></value><statement name="DO0"><block type="math_change" id="e88"><field name="VAR" id="var_wc" variabletype="">Win Count</field><value name="DELTA"><block type="math_number" id="e87"><field name="NUM">1</field></block></value></block></statement><next><block type="controls_if" id="e106"><value name="IF0"><block type="logic_compare" id="e91"><field name="OP">EQ</field><value name="A"><block type="variables_get" id="e89"><field name="VAR" id="var_ph" variabletype="">Phase</field></block></value><value name="B"><block type="math_number" id="e90"><field name="NUM">2</field></block></value></block></value><statement name="DO0"><block type="variables_set" id="e93"><field name="VAR" id="var_ph" variabletype="">Phase</field><value name="VALUE"><block type="math_number" id="e92"><field name="NUM">3</field></block></value></block></statement></block></next></block></statement><statement name="ELSE"><block type="controls_if" id="e105"><value name="IF0"><block type="logic_compare" id="e96"><field name="OP">EQ</field><value name="A"><block type="variables_get" id="e94"><field name="VAR" id="var_ph" variabletype="">Phase</field></block></value><value name="B"><block type="math_number" id="e95"><field name="NUM">1</field></block></value></block></value><statement name="DO0"><block type="variables_set" id="e98"><field name="VAR" id="var_ph" variabletype="">Phase</field><value name="VALUE"><block type="math_number" id="e97"><field name="NUM">2</field></block></value></block></statement><next><block type="controls_if" id="e104"><value name="IF0"><block type="logic_compare" id="e101"><field name="OP">EQ</field><value name="A"><block type="variables_get" id="e99"><field name="VAR" id="var_ph" variabletype="">Phase</field></block></value><value name="B"><block type="math_number" id="e100"><field name="NUM">2</field></block></value></block></value><statement name="DO0"><block type="math_change" id="e103"><field name="VAR" id="var_lc" variabletype="">Lose Count</field><value name="DELTA"><block type="math_number" id="e102"><field name="NUM">1</field></block></value></block></statement></block></next></block></statement></block></next></block></next></block></next></block></statement><next><block type="controls_if" id="e126"><value name="IF0"><block type="logic_compare" id="e111"><field name="OP">GTE</field><value name="A"><block type="variables_get" id="e109"><field name="VAR" id="var_wc" variabletype="">Win Count</field></block></value><value name="B"><block type="variables_get" id="e110"><field name="VAR" id="var_ws" variabletype="">Win Streak</field></block></value></block></value><statement name="DO0"><block type="variables_set" id="e112"><field name="VAR" id="var_sig" variabletype="">Signal</field><value name="VALUE"><block type="variables_get" id="e108"><field name="VAR" id="var_ct" variabletype="">Current Type</field></block></value></block></statement></block></next></block></next></block></next></block></next></block></statement><next><block type="controls_if" id="e151"><value name="IF0"><block type="logic_compare" id="e142"><field name="OP">NEQ</field><value name="A"><block type="variables_get" id="e140"><field name="VAR" id="var_sig" variabletype="">Signal</field></block></value><value name="B"><block type="text" id="e141"><field name="TEXT">none</field></block></value></block></value><statement name="DO0"><block type="text_join" id="e150"><field name="VARIABLE" id="var_msg" variabletype="">Message</field><statement name="STACK"><block type="text_statement" id="e138"><value name="TEXT"><block type="text" id="e131"><field name="TEXT">Entry found, trading: </field></block></value><next><block type="text_statement" id="e137"><value name="TEXT"><block type="variables_get" id="e132"><field name="VAR" id="var_ct" variabletype="">Current Type</field></block></value><next><block type="text_statement" id="e136"><value name="TEXT"><block type="text" id="e133"><field name="TEXT"> </field></block></value><next><block type="text_statement" id="e135"><value name="TEXT"><block type="variables_get" id="e134"><field name="VAR" id="var_cp" variabletype="">Current Prediction</field></block></value></block></next></block></next></block></next></block></statement><next><block type="notify" id="e149"><field name="NOTIFICATION_TYPE">info</field><field name="NOTIFICATION_SOUND">silent</field><value name="MESSAGE"><block type="variables_get" id="e139"><field name="VAR" id="var_msg" variabletype="">Message</field></block></value><next><block type="controls_if" id="e148"><mutation else="1"></mutation><value name="IF0"><block type="logic_compare" id="e145"><field name="OP">EQ</field><value name="A"><block type="variables_get" id="e143"><field name="VAR" id="var_ct" variabletype="">Current Type</field></block></value><value name="B"><block type="text" id="e144"><field name="TEXT">over</field></block></value></block></value><statement name="DO0"><block type="purchase" id="e147"><field name="PURCHASE_LIST">DIGITOVER</field></block></statement><statement name="ELSE"><block type="purchase" id="e146"><field name="PURCHASE_LIST">DIGITUNDER</field></block></statement></block></next></block></next></block></statement></block></next></block></next></block></next></block></next></block></next></block></next></block></statement>
+  </block>
+  <block type="after_purchase" id="ap" x="1000" y="0">
+    <statement name="AFTERPURCHASE_STACK">
+      <block type="variables_set" id="n142"><field name="VAR" id="var_first" variabletype="">First Trade Done</field><value name="VALUE"><block type="logic_boolean" id="n141"><field name="BOOL">TRUE</field></block></value><next><block type="math_change" id="a1">
+        <field name="VAR" id="var_profit" variabletype="">Profit</field>
+        <value name="DELTA">
+          <shadow type="math_number" id="a1s">
+            <field name="NUM">1</field>
+          </shadow>
+          <block type="read_details" id="a1d">
+            <field name="DETAIL_INDEX">4</field>
+          </block>
+        </value>
+        <next>
+          <block type="controls_if" id="a2">
+            <mutation else="1"></mutation>
+            <value name="IF0">
+              <block type="contract_check_result" id="a2c">
+                <field name="CHECK_RESULT">win</field>
+              </block>
+            </value>
+            <statement name="DO0">
+              <block type="math_change" id="n138"><field name="VAR" id="var_left" variabletype="">Runs Left</field><value name="DELTA"><block type="math_number" id="n129"><field name="NUM">-1</field></block></value><next><block type="variables_set" id="n137"><field name="VAR" id="var_rec" variabletype="">In Recovery</field><value name="VALUE"><block type="logic_boolean" id="n130"><field name="BOOL">FALSE</field></block></value><next><block type="controls_if" id="n136"><value name="IF0"><block type="logic_compare" id="n133"><field name="OP">LTE</field><value name="A"><block type="variables_get" id="n131"><field name="VAR" id="var_left" variabletype="">Runs Left</field></block></value><value name="B"><block type="math_number" id="n132"><field name="NUM">0</field></block></value></block></value><statement name="DO0"><block type="variables_set" id="n135"><field name="VAR" id="var_stake" variabletype="">Stake</field><value name="VALUE"><block type="variables_get" id="n134"><field name="VAR" id="var_is" variabletype="">Initial Stake</field></block></value></block></statement></block></next></block></next></block>
+            </statement>
+            <statement name="ELSE">
+              <block type="variables_set" id="a8">
+                <field name="VAR" id="var_stake" variabletype="">Stake</field>
+                <value name="VALUE">
+                  <block type="math_arithmetic" id="a8d">
+                    <field name="OP">DIVIDE</field>
+                    <value name="A">
+                      <shadow type="math_number" id="a8ds">
+                        <field name="NUM">1</field>
+                      </shadow>
+                      <block type="math_round" id="a8r">
+                        <field name="OP">ROUND</field>
+                        <value name="NUM">
+                          <shadow type="math_number" id="a8rs">
+                            <field name="NUM">3.1</field>
+                          </shadow>
+                          <block type="math_arithmetic" id="a8m">
+                            <field name="OP">MULTIPLY</field>
+                            <value name="A">
+                              <shadow type="math_number" id="a8ms">
+                                <field name="NUM">1</field>
+                              </shadow>
+                              <block type="math_arithmetic" id="a8m2">
+                                <field name="OP">MULTIPLY</field>
+                                <value name="A">
+                                  <shadow type="math_number" id="a8m2as">
+                                    <field name="NUM">1</field>
+                                  </shadow>
+                                  <block type="variables_get" id="a8m2a">
+                                    <field name="VAR" id="var_stake" variabletype="">Stake</field>
+                                  </block>
+                                </value>
+                                <value name="B">
+                                  <shadow type="math_number" id="a8m2bs">
+                                    <field name="NUM">1</field>
+                                  </shadow>
+                                  <block type="variables_get" id="a8m2b">
+                                    <field name="VAR" id="var_mf" variabletype="">Martingale Factor</field>
+                                  </block>
+                                </value>
+                              </block>
+                            </value>
+                            <value name="B">
+                              <shadow type="math_number" id="a8mb">
+                                <field name="NUM">100</field>
+                              </shadow>
+                            </value>
+                          </block>
+                        </value>
+                      </block>
+                    </value>
+                    <value name="B">
+                      <shadow type="math_number" id="a8db">
+                        <field name="NUM">100</field>
+                      </shadow>
+                    </value>
+                  </block>
+                </value>
+                <next>
+                  <block type="variables_set" id="n139"><field name="VAR" id="var_rec" variabletype="">In Recovery</field><value name="VALUE"><block type="logic_boolean" id="n140"><field name="BOOL">TRUE</field></block></value><next><block type="variables_set" id="a11">
+                            <field name="VAR" id="var_left" variabletype="">Runs Left</field>
+                            <value name="VALUE">
+                              <block type="math_arithmetic" id="a11v">
+                                <field name="OP">ADD</field>
+                                <value name="A">
+                                  <shadow type="math_number" id="a11as">
+                                    <field name="NUM">1</field>
+                                  </shadow>
+                                  <block type="variables_get" id="a11a">
+                                    <field name="VAR" id="var_rr" variabletype="">Recovery Runs</field>
+                                  </block>
+                                </value>
+                                <value name="B">
+                                  <shadow type="math_number" id="a11b">
+                                    <field name="NUM">1</field>
+                                  </shadow>
+                                </value>
+                              </block>
+                            </value>
+                          </block></next></block>
+                </next>
+              </block>
+            </statement>
+            <next>
+              <block type="controls_if" id="a12">
+                <mutation elseif="1" else="1"></mutation>
+                <value name="IF0">
+                  <block type="logic_compare" id="a12c0">
+                    <field name="OP">GTE</field>
+                    <value name="A">
+                      <block type="variables_get" id="a12c0a">
+                        <field name="VAR" id="var_profit" variabletype="">Profit</field>
+                      </block>
+                    </value>
+                    <value name="B">
+                      <block type="variables_get" id="a12c0b">
+                        <field name="VAR" id="var_tp" variabletype="">Target Profit</field>
+                      </block>
+                    </value>
+                  </block>
+                </value>
+                <statement name="DO0">
+                  <block type="notify" id="a12n0">
+                    <field name="NOTIFICATION_TYPE">success</field>
+                    <field name="NOTIFICATION_SOUND">silent</field>
+                    <value name="MESSAGE">
+                      <block type="text" id="a12n0t">
+                        <field name="TEXT">Target profit reached. Bot stopped.</field>
+                      </block>
+                    </value>
+                  </block>
+                </statement>
+                <value name="IF1">
+                  <block type="logic_compare" id="a12c1">
+                    <field name="OP">GTE</field>
+                    <value name="A">
+                      <block type="math_single" id="a12c1n">
+                        <field name="OP">NEG</field>
+                        <value name="NUM">
+                          <shadow type="math_number" id="a12c1ns">
+                            <field name="NUM">9</field>
+                          </shadow>
+                          <block type="variables_get" id="a12c1a">
+                            <field name="VAR" id="var_profit" variabletype="">Profit</field>
+                          </block>
+                        </value>
+                      </block>
+                    </value>
+                    <value name="B">
+                      <block type="variables_get" id="a12c1b">
+                        <field name="VAR" id="var_sl" variabletype="">Stop Loss</field>
+                      </block>
+                    </value>
+                  </block>
+                </value>
+                <statement name="DO1">
+                  <block type="notify" id="a12n1">
+                    <field name="NOTIFICATION_TYPE">error</field>
+                    <field name="NOTIFICATION_SOUND">silent</field>
+                    <value name="MESSAGE">
+                      <block type="text" id="a12n1t">
+                        <field name="TEXT">Stop loss reached. Bot stopped.</field>
+                      </block>
+                    </value>
+                  </block>
+                </statement>
+                <statement name="ELSE">
+                  <block type="trade_again" id="a12ta"></block>
+                </statement>
+              </block>
+            </next>
+          </block>
+        </next>
+      </block></next></block>
+    </statement>
+  </block>
+</xml>
+
+</script>
+<script type="application/xml" id="xml2" data-name="Bot 2 - Losing Digits Jump Entry.xml">
+<xml xmlns="http://www.w3.org/1999/xhtml" is_dbot="true" collection="false">
+  <variables>
+    <variable type="" id="var_tp" islocal="false" iscloud="false">Target Profit</variable>
+    <variable type="" id="var_sl" islocal="false" iscloud="false">Stop Loss</variable>
+    <variable type="" id="var_is" islocal="false" iscloud="false">Initial Stake</variable>
+    <variable type="" id="var_p1" islocal="false" iscloud="false">Over Prediction 1</variable>
+    <variable type="" id="var_u1" islocal="false" iscloud="false">Under Prediction 1</variable>
+    <variable type="" id="var_p2" islocal="false" iscloud="false">Over Prediction 2</variable>
+    <variable type="" id="var_u2" islocal="false" iscloud="false">Under Prediction 2</variable>
+    <variable type="" id="var_mf" islocal="false" iscloud="false">Martingale Factor</variable>
+    <variable type="" id="var_rr" islocal="false" iscloud="false">Recovery Runs</variable>
+    <variable type="" id="var_stake" islocal="false" iscloud="false">Stake</variable>
+    <variable type="" id="var_cp" islocal="false" iscloud="false">Current Prediction</variable>
+    <variable type="" id="var_ct" islocal="false" iscloud="false">Current Type</variable>
+    <variable type="" id="var_left" islocal="false" iscloud="false">Runs Left</variable>
+    <variable type="" id="var_profit" islocal="false" iscloud="false">Profit</variable>
+    <variable type="" id="var_rec" islocal="false" iscloud="false">In Recovery</variable>
+    <variable type="" id="var_first" islocal="false" iscloud="false">First Trade Done</variable>
+    <variable type="" id="var_sig" islocal="false" iscloud="false">Signal</variable>
+    <variable type="" id="var_need" islocal="false" iscloud="false">Digits Needed</variable>
+    <variable type="" id="var_ob" islocal="false" iscloud="false">Over Limit</variable>
+    <variable type="" id="var_ub" islocal="false" iscloud="false">Under Limit</variable>
+    <variable type="" id="var_dl" islocal="false" iscloud="false">Digits</variable>
+    <variable type="" id="var_d" islocal="false" iscloud="false">Digit</variable>
+    <variable type="" id="var_k" islocal="false" iscloud="false">Pos</variable>
+    <variable type="" id="var_lo" islocal="false" iscloud="false">Low Count</variable>
+    <variable type="" id="var_hi" islocal="false" iscloud="false">High Count</variable>
+    <variable type="" id="var_msg" islocal="false" iscloud="false">Message</variable>
+    <variable type="" id="var_side" islocal="false" iscloud="false">Side</variable>
+    <variable type="" id="var_wc" islocal="false" iscloud="false">Win Count</variable>
+    <variable type="" id="var_lc" islocal="false" iscloud="false">Lose Count</variable>
+    <variable type="" id="var_ph" islocal="false" iscloud="false">Phase</variable>
+    <variable type="" id="var_il" islocal="false" iscloud="false">Is Losing</variable>
+    <variable type="" id="var_l1" islocal="false" iscloud="false">Losing Digits 1</variable>
+    <variable type="" id="var_l2" islocal="false" iscloud="false">Losing Digits 2</variable>
+  </variables>
+  <block type="trade_definition" id="td" deletable="false" x="0" y="0">
+    <statement name="TRADE_OPTIONS">
+      <block type="trade_definition_market" id="td_market" deletable="false" movable="false">
+        <field name="MARKET_LIST">synthetic_index</field>
+        <field name="SUBMARKET_LIST">random_index</field>
+        <field name="SYMBOL_LIST">R_100</field>
+        <next>
+          <block type="trade_definition_tradetype" id="td_type" deletable="false" movable="false">
+            <field name="TRADETYPECAT_LIST">digits</field>
+            <field name="TRADETYPE_LIST">overunder</field>
+            <next>
+              <block type="trade_definition_contracttype" id="td_contract" deletable="false" movable="false">
+                <field name="TYPE_LIST">both</field>
+                <next>
+                  <block type="trade_definition_candleinterval" id="td_candle" deletable="false" movable="false">
+                    <field name="CANDLEINTERVAL_LIST">60</field>
+                    <next>
+                      <block type="trade_definition_restartbuysell" id="td_restart" deletable="false" movable="false">
+                        <field name="TIME_MACHINE_ENABLED">FALSE</field>
+                        <next>
+                          <block type="trade_definition_restartonerror" id="td_error" deletable="false" movable="false">
+                            <field name="RESTARTONERROR">TRUE</field>
+                          </block>
+                        </next>
+                      </block>
+                    </next>
+                  </block>
+                </next>
+              </block>
+            </next>
+          </block>
+        </next>
+      </block>
+    </statement>
+    <statement name="INITIALIZATION"><block type="variables_set" id="n30"><field name="VAR" id="var_tp" variabletype="">Target Profit</field><value name="VALUE"><block type="math_number" id="n1"><field name="NUM">10</field></block></value><next><block type="variables_set" id="n29"><field name="VAR" id="var_sl" variabletype="">Stop Loss</field><value name="VALUE"><block type="math_number" id="n2"><field name="NUM">100</field></block></value><next><block type="variables_set" id="n28"><field name="VAR" id="var_is" variabletype="">Initial Stake</field><value name="VALUE"><block type="math_number" id="n3"><field name="NUM">1</field></block></value><next><block type="variables_set" id="n27"><field name="VAR" id="var_p1" variabletype="">Over Prediction 1</field><value name="VALUE"><block type="math_number" id="n4"><field name="NUM">1</field></block></value><next><block type="variables_set" id="n26"><field name="VAR" id="var_u1" variabletype="">Under Prediction 1</field><value name="VALUE"><block type="math_number" id="n5"><field name="NUM">8</field></block></value><next><block type="variables_set" id="n25"><field name="VAR" id="var_p2" variabletype="">Over Prediction 2</field><value name="VALUE"><block type="math_number" id="n6"><field name="NUM">2</field></block></value><next><block type="variables_set" id="n24"><field name="VAR" id="var_u2" variabletype="">Under Prediction 2</field><value name="VALUE"><block type="math_number" id="n7"><field name="NUM">7</field></block></value><next><block type="variables_set" id="n23"><field name="VAR" id="var_mf" variabletype="">Martingale Factor</field><value name="VALUE"><block type="math_number" id="n8"><field name="NUM">2</field></block></value><next><block type="variables_set" id="n22"><field name="VAR" id="var_rr" variabletype="">Recovery Runs</field><value name="VALUE"><block type="math_number" id="n9"><field name="NUM">2</field></block></value><next><block type="variables_set" id="s0"><field name="VAR" id="var_side" variabletype="">Side</field><value name="VALUE"><block type="text" id="e1"><field name="TEXT">both</field></block></value><next><block type="variables_set" id="s1"><field name="VAR" id="var_l1" variabletype="">Losing Digits 1</field><value name="VALUE"><block type="math_number" id="e2"><field name="NUM">2</field></block></value><next><block type="variables_set" id="s2"><field name="VAR" id="var_l2" variabletype="">Losing Digits 2</field><value name="VALUE"><block type="math_number" id="e3"><field name="NUM">3</field></block></value><next><block type="variables_set" id="n20"><field name="VAR" id="var_stake" variabletype="">Stake</field><value name="VALUE"><block type="variables_get" id="n11"><field name="VAR" id="var_is" variabletype="">Initial Stake</field></block></value><next><block type="variables_set" id="n19"><field name="VAR" id="var_left" variabletype="">Runs Left</field><value name="VALUE"><block type="math_number" id="n12"><field name="NUM">0</field></block></value><next><block type="variables_set" id="n18"><field name="VAR" id="var_profit" variabletype="">Profit</field><value name="VALUE"><block type="math_number" id="n13"><field name="NUM">0</field></block></value><next><block type="variables_set" id="n17"><field name="VAR" id="var_rec" variabletype="">In Recovery</field><value name="VALUE"><block type="logic_boolean" id="n14"><field name="BOOL">FALSE</field></block></value><next><block type="variables_set" id="n16"><field name="VAR" id="var_first" variabletype="">First Trade Done</field><value name="VALUE"><block type="logic_boolean" id="n15"><field name="BOOL">FALSE</field></block></value></block></next></block></next></block></next></block></next></block></next></block></next></block></next></block></next></block></next></block></next></block></next></block></next></block></next></block></next></block></next></block></next></block></statement>
+    <statement name="SUBMARKET"><block type="variables_set" id="e41"><field name="VAR" id="var_ob" variabletype="">Over Limit</field><value name="VALUE"><block type="variables_get" id="e4"><field name="VAR" id="var_p1" variabletype="">Over Prediction 1</field></block></value><next><block type="variables_set" id="e40"><field name="VAR" id="var_ub" variabletype="">Under Limit</field><value name="VALUE"><block type="variables_get" id="e5"><field name="VAR" id="var_u1" variabletype="">Under Prediction 1</field></block></value><next><block type="variables_set" id="e39"><field name="VAR" id="var_need" variabletype="">Digits Needed</field><value name="VALUE"><block type="variables_get" id="e6"><field name="VAR" id="var_l1" variabletype="">Losing Digits 1</field></block></value><next><block type="controls_if" id="e38"><value name="IF0"><block type="logic_compare" id="e9"><field name="OP">EQ</field><value name="A"><block type="variables_get" id="e7"><field name="VAR" id="var_rec" variabletype="">In Recovery</field></block></value><value name="B"><block type="logic_boolean" id="e8"><field name="BOOL">TRUE</field></block></value></block></value><statement name="DO0"><block type="variables_set" id="e15"><field name="VAR" id="var_ob" variabletype="">Over Limit</field><value name="VALUE"><block type="variables_get" id="e10"><field name="VAR" id="var_p2" variabletype="">Over Prediction 2</field></block></value><next><block type="variables_set" id="e14"><field name="VAR" id="var_ub" variabletype="">Under Limit</field><value name="VALUE"><block type="variables_get" id="e11"><field name="VAR" id="var_u2" variabletype="">Under Prediction 2</field></block></value><next><block type="variables_set" id="e13"><field name="VAR" id="var_need" variabletype="">Digits Needed</field><value name="VALUE"><block type="variables_get" id="e12"><field name="VAR" id="var_l2" variabletype="">Losing Digits 2</field></block></value></block></next></block></next></block></statement><next><block type="controls_if" id="e37"><mutation else="1"></mutation><value name="IF0"><block type="logic_compare" id="e18"><field name="OP">EQ</field><value name="A"><block type="variables_get" id="e16"><field name="VAR" id="var_side" variabletype="">Side</field></block></value><value name="B"><block type="text" id="e17"><field name="TEXT">both</field></block></value></block></value><statement name="DO0"><block type="controls_if" id="e28"><mutation else="1"></mutation><value name="IF0"><block type="logic_compare" id="e21"><field name="OP">EQ</field><value name="A"><block type="variables_get" id="e19"><field name="VAR" id="var_ct" variabletype="">Current Type</field></block></value><value name="B"><block type="text" id="e20"><field name="TEXT">over</field></block></value></block></value><statement name="DO0"><block type="variables_set" id="e25"><field name="VAR" id="var_ct" variabletype="">Current Type</field><value name="VALUE"><block type="text" id="e22"><field name="TEXT">under</field></block></value></block></statement><statement name="ELSE"><block type="variables_set" id="e24"><field name="VAR" id="var_ct" variabletype="">Current Type</field><value name="VALUE"><block type="text" id="e23"><field name="TEXT">over</field></block></value></block></statement></block></statement><statement name="ELSE"><block type="variables_set" id="e27"><field name="VAR" id="var_ct" variabletype="">Current Type</field><value name="VALUE"><block type="variables_get" id="e26"><field name="VAR" id="var_side" variabletype="">Side</field></block></value></block></statement><next><block type="controls_if" id="e36"><mutation else="1"></mutation><value name="IF0"><block type="logic_compare" id="e31"><field name="OP">EQ</field><value name="A"><block type="variables_get" id="e29"><field name="VAR" id="var_ct" variabletype="">Current Type</field></block></value><value name="B"><block type="text" id="e30"><field name="TEXT">over</field></block></value></block></value><statement name="DO0"><block type="variables_set" id="e35"><field name="VAR" id="var_cp" variabletype="">Current Prediction</field><value name="VALUE"><block type="variables_get" id="e32"><field name="VAR" id="var_ob" variabletype="">Over Limit</field></block></value></block></statement><statement name="ELSE"><block type="variables_set" id="e34"><field name="VAR" id="var_cp" variabletype="">Current Prediction</field><value name="VALUE"><block type="variables_get" id="e33"><field name="VAR" id="var_ub" variabletype="">Under Limit</field></block></value></block></statement><next><block type="trade_definition_tradeoptions" id="n98">
+        <mutation has_first_barrier="false" has_second_barrier="false" has_prediction="true"></mutation>
+        <field name="DURATIONTYPE_LIST">t</field>
+        <value name="DURATION">
+          <shadow type="math_number" id="to_d">
+            <field name="NUM">1</field>
+          </shadow>
+        </value>
+        <value name="AMOUNT">
+          <shadow type="math_number" id="to_a">
+            <field name="NUM">1</field>
+          </shadow>
+          <block type="variables_get" id="to_av">
+            <field name="VAR" id="var_stake" variabletype="">Stake</field>
+          </block>
+        </value>
+        <value name="PREDICTION">
+          <shadow type="math_number" id="to_p">
+            <field name="NUM">1</field>
+          </shadow>
+          <block type="variables_get" id="to_pv">
+            <field name="VAR" id="var_cp" variabletype="">Current Prediction</field>
+          </block>
+        </value>
+      </block></next></block></next></block></next></block></next></block></next></block></next></block></statement>
+  </block>
+  <block type="before_purchase" id="bp" deletable="false" x="0" y="1100">
+    <statement name="BEFOREPURCHASE_STACK"><block type="variables_set" id="e162"><field name="VAR" id="var_sig" variabletype="">Signal</field><value name="VALUE"><block type="text" id="e42"><field name="TEXT">none</field></block></value><next><block type="variables_set" id="e161"><field name="VAR" id="var_dl" variabletype="">Digits</field><value name="VALUE"><block type="lastDigitList" id="e43"></block></value><next><block type="variables_set" id="e160"><field name="VAR" id="var_d" variabletype="">Digit</field><value name="VALUE"><block type="lists_getIndex" id="e45"><mutation statement="false" at="true"></mutation><field name="MODE">GET</field><field name="WHERE">FROM_END</field><value name="VALUE"><block type="variables_get" id="e46"><field name="VAR" id="var_dl" variabletype="">Digits</field></block></value><value name="AT"><block type="math_number" id="e44"><field name="NUM">1</field></block></value></block></value><next><block type="variables_set" id="e159"><field name="VAR" id="var_il" variabletype="">Is Losing</field><value name="VALUE"><block type="logic_boolean" id="e47"><field name="BOOL">FALSE</field></block></value><next><block type="controls_if" id="e158"><mutation else="1"></mutation><value name="IF0"><block type="logic_compare" id="e50"><field name="OP">EQ</field><value name="A"><block type="variables_get" id="e48"><field name="VAR" id="var_ct" variabletype="">Current Type</field></block></value><value name="B"><block type="text" id="e49"><field name="TEXT">over</field></block></value></block></value><statement name="DO0"><block type="controls_if" id="e62"><value name="IF0"><block type="logic_compare" id="e53"><field name="OP">LTE</field><value name="A"><block type="variables_get" id="e51"><field name="VAR" id="var_d" variabletype="">Digit</field></block></value><value name="B"><block type="variables_get" id="e52"><field name="VAR" id="var_ob" variabletype="">Over Limit</field></block></value></block></value><statement name="DO0"><block type="variables_set" id="e55"><field name="VAR" id="var_il" variabletype="">Is Losing</field><value name="VALUE"><block type="logic_boolean" id="e54"><field name="BOOL">TRUE</field></block></value></block></statement></block></statement><statement name="ELSE"><block type="controls_if" id="e61"><value name="IF0"><block type="logic_compare" id="e58"><field name="OP">GTE</field><value name="A"><block type="variables_get" id="e56"><field name="VAR" id="var_d" variabletype="">Digit</field></block></value><value name="B"><block type="variables_get" id="e57"><field name="VAR" id="var_ub" variabletype="">Under Limit</field></block></value></block></value><statement name="DO0"><block type="variables_set" id="e60"><field name="VAR" id="var_il" variabletype="">Is Losing</field><value name="VALUE"><block type="logic_boolean" id="e59"><field name="BOOL">TRUE</field></block></value></block></statement></block></statement><next><block type="controls_if" id="e157"><value name="IF0"><block type="logic_compare" id="e120"><field name="OP">EQ</field><value name="A"><block type="variables_get" id="e118"><field name="VAR" id="var_il" variabletype="">Is Losing</field></block></value><value name="B"><block type="logic_boolean" id="e119"><field name="BOOL">TRUE</field></block></value></block></value><statement name="DO0"><block type="variables_set" id="e135"><field name="VAR" id="var_wc" variabletype="">Win Count</field><value name="VALUE"><block type="math_number" id="e121"><field name="NUM">0</field></block></value><next><block type="variables_set" id="e134"><field name="VAR" id="var_lc" variabletype="">Lose Count</field><value name="VALUE"><block type="math_number" id="e122"><field name="NUM">0</field></block></value><next><block type="variables_set" id="e133"><field name="VAR" id="var_ph" variabletype="">Phase</field><value name="VALUE"><block type="math_number" id="e123"><field name="NUM">1</field></block></value><next><block type="controls_for" id="e132"><field name="VAR" id="var_k" variabletype="">Pos</field><value name="FROM"><block type="math_number" id="e124"><field name="NUM">2</field></block></value><value name="TO"><block type="math_number" id="e125"><field name="NUM">40</field></block></value><value name="BY"><block type="math_number" id="e126"><field name="NUM">1</field></block></value><statement name="DO"><block type="variables_set" id="e130"><field name="VAR" id="var_d" variabletype="">Digit</field><value name="VALUE"><block type="lists_getIndex" id="e64"><mutation statement="false" at="true"></mutation><field name="MODE">GET</field><field name="WHERE">FROM_END</field><value name="VALUE"><block type="variables_get" id="e65"><field name="VAR" id="var_dl" variabletype="">Digits</field></block></value><value name="AT"><block type="variables_get" id="e63"><field name="VAR" id="var_k" variabletype="">Pos</field></block></value></block></value><next><block type="variables_set" id="e129"><field name="VAR" id="var_il" variabletype="">Is Losing</field><value name="VALUE"><block type="logic_boolean" id="e66"><field name="BOOL">FALSE</field></block></value><next><block type="controls_if" id="e128"><mutation else="1"></mutation><value name="IF0"><block type="logic_compare" id="e69"><field name="OP">EQ</field><value name="A"><block type="variables_get" id="e67"><field name="VAR" id="var_ct" variabletype="">Current Type</field></block></value><value name="B"><block type="text" id="e68"><field name="TEXT">over</field></block></value></block></value><statement name="DO0"><block type="controls_if" id="e81"><value name="IF0"><block type="logic_compare" id="e72"><field name="OP">LTE</field><value name="A"><block type="variables_get" id="e70"><field name="VAR" id="var_d" variabletype="">Digit</field></block></value><value name="B"><block type="variables_get" id="e71"><field name="VAR" id="var_ob" variabletype="">Over Limit</field></block></value></block></value><statement name="DO0"><block type="variables_set" id="e74"><field name="VAR" id="var_il" variabletype="">Is Losing</field><value name="VALUE"><block type="logic_boolean" id="e73"><field name="BOOL">TRUE</field></block></value></block></statement></block></statement><statement name="ELSE"><block type="controls_if" id="e80"><value name="IF0"><block type="logic_compare" id="e77"><field name="OP">GTE</field><value name="A"><block type="variables_get" id="e75"><field name="VAR" id="var_d" variabletype="">Digit</field></block></value><value name="B"><block type="variables_get" id="e76"><field name="VAR" id="var_ub" variabletype="">Under Limit</field></block></value></block></value><statement name="DO0"><block type="variables_set" id="e79"><field name="VAR" id="var_il" variabletype="">Is Losing</field><value name="VALUE"><block type="logic_boolean" id="e78"><field name="BOOL">TRUE</field></block></value></block></statement></block></statement><next><block type="controls_if" id="e127"><mutation else="1"></mutation><value name="IF0"><block type="logic_compare" id="e84"><field name="OP">EQ</field><value name="A"><block type="variables_get" id="e82"><field name="VAR" id="var_il" variabletype="">Is Losing</field></block></value><value name="B"><block type="logic_boolean" id="e83"><field name="BOOL">FALSE</field></block></value></block></value><statement name="DO0"><block type="controls_if" id="e108"><value name="IF0"><block type="logic_compare" id="e87"><field name="OP">EQ</field><value name="A"><block type="variables_get" id="e85"><field name="VAR" id="var_ph" variabletype="">Phase</field></block></value><value name="B"><block type="math_number" id="e86"><field name="NUM">1</field></block></value></block></value><statement name="DO0"><block type="math_change" id="e89"><field name="VAR" id="var_wc" variabletype="">Win Count</field><value name="DELTA"><block type="math_number" id="e88"><field name="NUM">1</field></block></value></block></statement><next><block type="controls_if" id="e107"><value name="IF0"><block type="logic_compare" id="e92"><field name="OP">EQ</field><value name="A"><block type="variables_get" id="e90"><field name="VAR" id="var_ph" variabletype="">Phase</field></block></value><value name="B"><block type="math_number" id="e91"><field name="NUM">2</field></block></value></block></value><statement name="DO0"><block type="variables_set" id="e94"><field name="VAR" id="var_ph" variabletype="">Phase</field><value name="VALUE"><block type="math_number" id="e93"><field name="NUM">3</field></block></value></block></statement></block></next></block></statement><statement name="ELSE"><block type="controls_if" id="e106"><value name="IF0"><block type="logic_compare" id="e97"><field name="OP">EQ</field><value name="A"><block type="variables_get" id="e95"><field name="VAR" id="var_ph" variabletype="">Phase</field></block></value><value name="B"><block type="math_number" id="e96"><field name="NUM">1</field></block></value></block></value><statement name="DO0"><block type="variables_set" id="e99"><field name="VAR" id="var_ph" variabletype="">Phase</field><value name="VALUE"><block type="math_number" id="e98"><field name="NUM">2</field></block></value></block></statement><next><block type="controls_if" id="e105"><value name="IF0"><block type="logic_compare" id="e102"><field name="OP">EQ</field><value name="A"><block type="variables_get" id="e100"><field name="VAR" id="var_ph" variabletype="">Phase</field></block></value><value name="B"><block type="math_number" id="e101"><field name="NUM">2</field></block></value></block></value><statement name="DO0"><block type="math_change" id="e104"><field name="VAR" id="var_lc" variabletype="">Lose Count</field><value name="DELTA"><block type="math_number" id="e103"><field name="NUM">1</field></block></value></block></statement></block></next></block></statement></block></next></block></next></block></next></block></statement><next><block type="controls_if" id="e131"><value name="IF0"><block type="logic_compare" id="e112"><field name="OP">GTE</field><value name="A"><block type="variables_get" id="e110"><field name="VAR" id="var_wc" variabletype="">Win Count</field></block></value><value name="B"><block type="math_number" id="e111"><field name="NUM">1</field></block></value></block></value><statement name="DO0"><block type="controls_if" id="e117"><value name="IF0"><block type="logic_compare" id="e115"><field name="OP">GTE</field><value name="A"><block type="variables_get" id="e113"><field name="VAR" id="var_lc" variabletype="">Lose Count</field></block></value><value name="B"><block type="variables_get" id="e114"><field name="VAR" id="var_need" variabletype="">Digits Needed</field></block></value></block></value><statement name="DO0"><block type="variables_set" id="e116"><field name="VAR" id="var_sig" variabletype="">Signal</field><value name="VALUE"><block type="variables_get" id="e109"><field name="VAR" id="var_ct" variabletype="">Current Type</field></block></value></block></statement></block></statement></block></next></block></next></block></next></block></next></block></statement><next><block type="controls_if" id="e156"><value name="IF0"><block type="logic_compare" id="e147"><field name="OP">NEQ</field><value name="A"><block type="variables_get" id="e145"><field name="VAR" id="var_sig" variabletype="">Signal</field></block></value><value name="B"><block type="text" id="e146"><field name="TEXT">none</field></block></value></block></value><statement name="DO0"><block type="text_join" id="e155"><field name="VARIABLE" id="var_msg" variabletype="">Message</field><statement name="STACK"><block type="text_statement" id="e143"><value name="TEXT"><block type="text" id="e136"><field name="TEXT">Entry found, trading: </field></block></value><next><block type="text_statement" id="e142"><value name="TEXT"><block type="variables_get" id="e137"><field name="VAR" id="var_ct" variabletype="">Current Type</field></block></value><next><block type="text_statement" id="e141"><value name="TEXT"><block type="text" id="e138"><field name="TEXT"> </field></block></value><next><block type="text_statement" id="e140"><value name="TEXT"><block type="variables_get" id="e139"><field name="VAR" id="var_cp" variabletype="">Current Prediction</field></block></value></block></next></block></next></block></next></block></statement><next><block type="notify" id="e154"><field name="NOTIFICATION_TYPE">info</field><field name="NOTIFICATION_SOUND">silent</field><value name="MESSAGE"><block type="variables_get" id="e144"><field name="VAR" id="var_msg" variabletype="">Message</field></block></value><next><block type="controls_if" id="e153"><mutation else="1"></mutation><value name="IF0"><block type="logic_compare" id="e150"><field name="OP">EQ</field><value name="A"><block type="variables_get" id="e148"><field name="VAR" id="var_ct" variabletype="">Current Type</field></block></value><value name="B"><block type="text" id="e149"><field name="TEXT">over</field></block></value></block></value><statement name="DO0"><block type="purchase" id="e152"><field name="PURCHASE_LIST">DIGITOVER</field></block></statement><statement name="ELSE"><block type="purchase" id="e151"><field name="PURCHASE_LIST">DIGITUNDER</field></block></statement></block></next></block></next></block></statement></block></next></block></next></block></next></block></next></block></next></block></next></block></statement>
+  </block>
+  <block type="after_purchase" id="ap" x="1000" y="0">
+    <statement name="AFTERPURCHASE_STACK">
+      <block type="variables_set" id="n142"><field name="VAR" id="var_first" variabletype="">First Trade Done</field><value name="VALUE"><block type="logic_boolean" id="n141"><field name="BOOL">TRUE</field></block></value><next><block type="math_change" id="a1">
+        <field name="VAR" id="var_profit" variabletype="">Profit</field>
+        <value name="DELTA">
+          <shadow type="math_number" id="a1s">
+            <field name="NUM">1</field>
+          </shadow>
+          <block type="read_details" id="a1d">
+            <field name="DETAIL_INDEX">4</field>
+          </block>
+        </value>
+        <next>
+          <block type="controls_if" id="a2">
+            <mutation else="1"></mutation>
+            <value name="IF0">
+              <block type="contract_check_result" id="a2c">
+                <field name="CHECK_RESULT">win</field>
+              </block>
+            </value>
+            <statement name="DO0">
+              <block type="math_change" id="n138"><field name="VAR" id="var_left" variabletype="">Runs Left</field><value name="DELTA"><block type="math_number" id="n129"><field name="NUM">-1</field></block></value><next><block type="variables_set" id="n137"><field name="VAR" id="var_rec" variabletype="">In Recovery</field><value name="VALUE"><block type="logic_boolean" id="n130"><field name="BOOL">FALSE</field></block></value><next><block type="controls_if" id="n136"><value name="IF0"><block type="logic_compare" id="n133"><field name="OP">LTE</field><value name="A"><block type="variables_get" id="n131"><field name="VAR" id="var_left" variabletype="">Runs Left</field></block></value><value name="B"><block type="math_number" id="n132"><field name="NUM">0</field></block></value></block></value><statement name="DO0"><block type="variables_set" id="n135"><field name="VAR" id="var_stake" variabletype="">Stake</field><value name="VALUE"><block type="variables_get" id="n134"><field name="VAR" id="var_is" variabletype="">Initial Stake</field></block></value></block></statement></block></next></block></next></block>
+            </statement>
+            <statement name="ELSE">
+              <block type="variables_set" id="a8">
+                <field name="VAR" id="var_stake" variabletype="">Stake</field>
+                <value name="VALUE">
+                  <block type="math_arithmetic" id="a8d">
+                    <field name="OP">DIVIDE</field>
+                    <value name="A">
+                      <shadow type="math_number" id="a8ds">
+                        <field name="NUM">1</field>
+                      </shadow>
+                      <block type="math_round" id="a8r">
+                        <field name="OP">ROUND</field>
+                        <value name="NUM">
+                          <shadow type="math_number" id="a8rs">
+                            <field name="NUM">3.1</field>
+                          </shadow>
+                          <block type="math_arithmetic" id="a8m">
+                            <field name="OP">MULTIPLY</field>
+                            <value name="A">
+                              <shadow type="math_number" id="a8ms">
+                                <field name="NUM">1</field>
+                              </shadow>
+                              <block type="math_arithmetic" id="a8m2">
+                                <field name="OP">MULTIPLY</field>
+                                <value name="A">
+                                  <shadow type="math_number" id="a8m2as">
+                                    <field name="NUM">1</field>
+                                  </shadow>
+                                  <block type="variables_get" id="a8m2a">
+                                    <field name="VAR" id="var_stake" variabletype="">Stake</field>
+                                  </block>
+                                </value>
+                                <value name="B">
+                                  <shadow type="math_number" id="a8m2bs">
+                                    <field name="NUM">1</field>
+                                  </shadow>
+                                  <block type="variables_get" id="a8m2b">
+                                    <field name="VAR" id="var_mf" variabletype="">Martingale Factor</field>
+                                  </block>
+                                </value>
+                              </block>
+                            </value>
+                            <value name="B">
+                              <shadow type="math_number" id="a8mb">
+                                <field name="NUM">100</field>
+                              </shadow>
+                            </value>
+                          </block>
+                        </value>
+                      </block>
+                    </value>
+                    <value name="B">
+                      <shadow type="math_number" id="a8db">
+                        <field name="NUM">100</field>
+                      </shadow>
+                    </value>
+                  </block>
+                </value>
+                <next>
+                  <block type="variables_set" id="n139"><field name="VAR" id="var_rec" variabletype="">In Recovery</field><value name="VALUE"><block type="logic_boolean" id="n140"><field name="BOOL">TRUE</field></block></value><next><block type="variables_set" id="a11">
+                            <field name="VAR" id="var_left" variabletype="">Runs Left</field>
+                            <value name="VALUE">
+                              <block type="math_arithmetic" id="a11v">
+                                <field name="OP">ADD</field>
+                                <value name="A">
+                                  <shadow type="math_number" id="a11as">
+                                    <field name="NUM">1</field>
+                                  </shadow>
+                                  <block type="variables_get" id="a11a">
+                                    <field name="VAR" id="var_rr" variabletype="">Recovery Runs</field>
+                                  </block>
+                                </value>
+                                <value name="B">
+                                  <shadow type="math_number" id="a11b">
+                                    <field name="NUM">1</field>
+                                  </shadow>
+                                </value>
+                              </block>
+                            </value>
+                          </block></next></block>
+                </next>
+              </block>
+            </statement>
+            <next>
+              <block type="controls_if" id="a12">
+                <mutation elseif="1" else="1"></mutation>
+                <value name="IF0">
+                  <block type="logic_compare" id="a12c0">
+                    <field name="OP">GTE</field>
+                    <value name="A">
+                      <block type="variables_get" id="a12c0a">
+                        <field name="VAR" id="var_profit" variabletype="">Profit</field>
+                      </block>
+                    </value>
+                    <value name="B">
+                      <block type="variables_get" id="a12c0b">
+                        <field name="VAR" id="var_tp" variabletype="">Target Profit</field>
+                      </block>
+                    </value>
+                  </block>
+                </value>
+                <statement name="DO0">
+                  <block type="notify" id="a12n0">
+                    <field name="NOTIFICATION_TYPE">success</field>
+                    <field name="NOTIFICATION_SOUND">silent</field>
+                    <value name="MESSAGE">
+                      <block type="text" id="a12n0t">
+                        <field name="TEXT">Target profit reached. Bot stopped.</field>
+                      </block>
+                    </value>
+                  </block>
+                </statement>
+                <value name="IF1">
+                  <block type="logic_compare" id="a12c1">
+                    <field name="OP">GTE</field>
+                    <value name="A">
+                      <block type="math_single" id="a12c1n">
+                        <field name="OP">NEG</field>
+                        <value name="NUM">
+                          <shadow type="math_number" id="a12c1ns">
+                            <field name="NUM">9</field>
+                          </shadow>
+                          <block type="variables_get" id="a12c1a">
+                            <field name="VAR" id="var_profit" variabletype="">Profit</field>
+                          </block>
+                        </value>
+                      </block>
+                    </value>
+                    <value name="B">
+                      <block type="variables_get" id="a12c1b">
+                        <field name="VAR" id="var_sl" variabletype="">Stop Loss</field>
+                      </block>
+                    </value>
+                  </block>
+                </value>
+                <statement name="DO1">
+                  <block type="notify" id="a12n1">
+                    <field name="NOTIFICATION_TYPE">error</field>
+                    <field name="NOTIFICATION_SOUND">silent</field>
+                    <value name="MESSAGE">
+                      <block type="text" id="a12n1t">
+                        <field name="TEXT">Stop loss reached. Bot stopped.</field>
+                      </block>
+                    </value>
+                  </block>
+                </statement>
+                <statement name="ELSE">
+                  <block type="trade_again" id="a12ta"></block>
+                </statement>
+              </block>
+            </next>
+          </block>
+        </next>
+      </block></next></block>
+    </statement>
+  </block>
+</xml>
+
+</script>
+<script type="application/xml" id="xml3" data-name="Bot 3 - Combined Entry.xml">
+<xml xmlns="http://www.w3.org/1999/xhtml" is_dbot="true" collection="false">
+  <variables>
+    <variable type="" id="var_tp" islocal="false" iscloud="false">Target Profit</variable>
+    <variable type="" id="var_sl" islocal="false" iscloud="false">Stop Loss</variable>
+    <variable type="" id="var_is" islocal="false" iscloud="false">Initial Stake</variable>
+    <variable type="" id="var_p1" islocal="false" iscloud="false">Over Prediction 1</variable>
+    <variable type="" id="var_u1" islocal="false" iscloud="false">Under Prediction 1</variable>
+    <variable type="" id="var_p2" islocal="false" iscloud="false">Over Prediction 2</variable>
+    <variable type="" id="var_u2" islocal="false" iscloud="false">Under Prediction 2</variable>
+    <variable type="" id="var_mf" islocal="false" iscloud="false">Martingale Factor</variable>
+    <variable type="" id="var_rr" islocal="false" iscloud="false">Recovery Runs</variable>
+    <variable type="" id="var_stake" islocal="false" iscloud="false">Stake</variable>
+    <variable type="" id="var_cp" islocal="false" iscloud="false">Current Prediction</variable>
+    <variable type="" id="var_ct" islocal="false" iscloud="false">Current Type</variable>
+    <variable type="" id="var_left" islocal="false" iscloud="false">Runs Left</variable>
+    <variable type="" id="var_profit" islocal="false" iscloud="false">Profit</variable>
+    <variable type="" id="var_rec" islocal="false" iscloud="false">In Recovery</variable>
+    <variable type="" id="var_first" islocal="false" iscloud="false">First Trade Done</variable>
+    <variable type="" id="var_sig" islocal="false" iscloud="false">Signal</variable>
+    <variable type="" id="var_need" islocal="false" iscloud="false">Digits Needed</variable>
+    <variable type="" id="var_ob" islocal="false" iscloud="false">Over Limit</variable>
+    <variable type="" id="var_ub" islocal="false" iscloud="false">Under Limit</variable>
+    <variable type="" id="var_dl" islocal="false" iscloud="false">Digits</variable>
+    <variable type="" id="var_d" islocal="false" iscloud="false">Digit</variable>
+    <variable type="" id="var_k" islocal="false" iscloud="false">Pos</variable>
+    <variable type="" id="var_lo" islocal="false" iscloud="false">Low Count</variable>
+    <variable type="" id="var_hi" islocal="false" iscloud="false">High Count</variable>
+    <variable type="" id="var_msg" islocal="false" iscloud="false">Message</variable>
+    <variable type="" id="var_side" islocal="false" iscloud="false">Side</variable>
+    <variable type="" id="var_wc" islocal="false" iscloud="false">Win Count</variable>
+    <variable type="" id="var_lc" islocal="false" iscloud="false">Lose Count</variable>
+    <variable type="" id="var_ph" islocal="false" iscloud="false">Phase</variable>
+    <variable type="" id="var_il" islocal="false" iscloud="false">Is Losing</variable>
+    <variable type="" id="var_ws" islocal="false" iscloud="false">Win Streak</variable>
+    <variable type="" id="var_l1" islocal="false" iscloud="false">Losing Digits 1</variable>
+    <variable type="" id="var_l2" islocal="false" iscloud="false">Losing Digits 2</variable>
+    <variable type="" id="var_rb" islocal="false" iscloud="false">Require Both</variable>
+  </variables>
+  <block type="trade_definition" id="td" deletable="false" x="0" y="0">
+    <statement name="TRADE_OPTIONS">
+      <block type="trade_definition_market" id="td_market" deletable="false" movable="false">
+        <field name="MARKET_LIST">synthetic_index</field>
+        <field name="SUBMARKET_LIST">random_index</field>
+        <field name="SYMBOL_LIST">R_100</field>
+        <next>
+          <block type="trade_definition_tradetype" id="td_type" deletable="false" movable="false">
+            <field name="TRADETYPECAT_LIST">digits</field>
+            <field name="TRADETYPE_LIST">overunder</field>
+            <next>
+              <block type="trade_definition_contracttype" id="td_contract" deletable="false" movable="false">
+                <field name="TYPE_LIST">both</field>
+                <next>
+                  <block type="trade_definition_candleinterval" id="td_candle" deletable="false" movable="false">
+                    <field name="CANDLEINTERVAL_LIST">60</field>
+                    <next>
+                      <block type="trade_definition_restartbuysell" id="td_restart" deletable="false" movable="false">
+                        <field name="TIME_MACHINE_ENABLED">FALSE</field>
+                        <next>
+                          <block type="trade_definition_restartonerror" id="td_error" deletable="false" movable="false">
+                            <field name="RESTARTONERROR">TRUE</field>
+                          </block>
+                        </next>
+                      </block>
+                    </next>
+                  </block>
+                </next>
+              </block>
+            </next>
+          </block>
+        </next>
+      </block>
+    </statement>
+    <statement name="INITIALIZATION"><block type="variables_set" id="n30"><field name="VAR" id="var_tp" variabletype="">Target Profit</field><value name="VALUE"><block type="math_number" id="n1"><field name="NUM">10</field></block></value><next><block type="variables_set" id="n29"><field name="VAR" id="var_sl" variabletype="">Stop Loss</field><value name="VALUE"><block type="math_number" id="n2"><field name="NUM">100</field></block></value><next><block type="variables_set" id="n28"><field name="VAR" id="var_is" variabletype="">Initial Stake</field><value name="VALUE"><block type="math_number" id="n3"><field name="NUM">1</field></block></value><next><block type="variables_set" id="n27"><field name="VAR" id="var_p1" variabletype="">Over Prediction 1</field><value name="VALUE"><block type="math_number" id="n4"><field name="NUM">1</field></block></value><next><block type="variables_set" id="n26"><field name="VAR" id="var_u1" variabletype="">Under Prediction 1</field><value name="VALUE"><block type="math_number" id="n5"><field name="NUM">8</field></block></value><next><block type="variables_set" id="n25"><field name="VAR" id="var_p2" variabletype="">Over Prediction 2</field><value name="VALUE"><block type="math_number" id="n6"><field name="NUM">2</field></block></value><next><block type="variables_set" id="n24"><field name="VAR" id="var_u2" variabletype="">Under Prediction 2</field><value name="VALUE"><block type="math_number" id="n7"><field name="NUM">7</field></block></value><next><block type="variables_set" id="n23"><field name="VAR" id="var_mf" variabletype="">Martingale Factor</field><value name="VALUE"><block type="math_number" id="n8"><field name="NUM">2</field></block></value><next><block type="variables_set" id="n22"><field name="VAR" id="var_rr" variabletype="">Recovery Runs</field><value name="VALUE"><block type="math_number" id="n9"><field name="NUM">2</field></block></value><next><block type="variables_set" id="s0"><field name="VAR" id="var_side" variabletype="">Side</field><value name="VALUE"><block type="text" id="e1"><field name="TEXT">both</field></block></value><next><block type="variables_set" id="s1"><field name="VAR" id="var_ws" variabletype="">Win Streak</field><value name="VALUE"><block type="math_number" id="e2"><field name="NUM">7</field></block></value><next><block type="variables_set" id="s2"><field name="VAR" id="var_l1" variabletype="">Losing Digits 1</field><value name="VALUE"><block type="math_number" id="e3"><field name="NUM">2</field></block></value><next><block type="variables_set" id="s3"><field name="VAR" id="var_l2" variabletype="">Losing Digits 2</field><value name="VALUE"><block type="math_number" id="e4"><field name="NUM">3</field></block></value><next><block type="variables_set" id="s4"><field name="VAR" id="var_rb" variabletype="">Require Both</field><value name="VALUE"><block type="logic_boolean" id="e5"><field name="BOOL">FALSE</field></block></value><next><block type="variables_set" id="n20"><field name="VAR" id="var_stake" variabletype="">Stake</field><value name="VALUE"><block type="variables_get" id="n11"><field name="VAR" id="var_is" variabletype="">Initial Stake</field></block></value><next><block type="variables_set" id="n19"><field name="VAR" id="var_left" variabletype="">Runs Left</field><value name="VALUE"><block type="math_number" id="n12"><field name="NUM">0</field></block></value><next><block type="variables_set" id="n18"><field name="VAR" id="var_profit" variabletype="">Profit</field><value name="VALUE"><block type="math_number" id="n13"><field name="NUM">0</field></block></value><next><block type="variables_set" id="n17"><field name="VAR" id="var_rec" variabletype="">In Recovery</field><value name="VALUE"><block type="logic_boolean" id="n14"><field name="BOOL">FALSE</field></block></value><next><block type="variables_set" id="n16"><field name="VAR" id="var_first" variabletype="">First Trade Done</field><value name="VALUE"><block type="logic_boolean" id="n15"><field name="BOOL">FALSE</field></block></value></block></next></block></next></block></next></block></next></block></next></block></next></block></next></block></next></block></next></block></next></block></next></block></next></block></next></block></next></block></next></block></next></block></next></block></next></block></statement>
+    <statement name="SUBMARKET"><block type="variables_set" id="e43"><field name="VAR" id="var_ob" variabletype="">Over Limit</field><value name="VALUE"><block type="variables_get" id="e6"><field name="VAR" id="var_p1" variabletype="">Over Prediction 1</field></block></value><next><block type="variables_set" id="e42"><field name="VAR" id="var_ub" variabletype="">Under Limit</field><value name="VALUE"><block type="variables_get" id="e7"><field name="VAR" id="var_u1" variabletype="">Under Prediction 1</field></block></value><next><block type="variables_set" id="e41"><field name="VAR" id="var_need" variabletype="">Digits Needed</field><value name="VALUE"><block type="variables_get" id="e8"><field name="VAR" id="var_l1" variabletype="">Losing Digits 1</field></block></value><next><block type="controls_if" id="e40"><value name="IF0"><block type="logic_compare" id="e11"><field name="OP">EQ</field><value name="A"><block type="variables_get" id="e9"><field name="VAR" id="var_rec" variabletype="">In Recovery</field></block></value><value name="B"><block type="logic_boolean" id="e10"><field name="BOOL">TRUE</field></block></value></block></value><statement name="DO0"><block type="variables_set" id="e17"><field name="VAR" id="var_ob" variabletype="">Over Limit</field><value name="VALUE"><block type="variables_get" id="e12"><field name="VAR" id="var_p2" variabletype="">Over Prediction 2</field></block></value><next><block type="variables_set" id="e16"><field name="VAR" id="var_ub" variabletype="">Under Limit</field><value name="VALUE"><block type="variables_get" id="e13"><field name="VAR" id="var_u2" variabletype="">Under Prediction 2</field></block></value><next><block type="variables_set" id="e15"><field name="VAR" id="var_need" variabletype="">Digits Needed</field><value name="VALUE"><block type="variables_get" id="e14"><field name="VAR" id="var_l2" variabletype="">Losing Digits 2</field></block></value></block></next></block></next></block></statement><next><block type="controls_if" id="e39"><mutation else="1"></mutation><value name="IF0"><block type="logic_compare" id="e20"><field name="OP">EQ</field><value name="A"><block type="variables_get" id="e18"><field name="VAR" id="var_side" variabletype="">Side</field></block></value><value name="B"><block type="text" id="e19"><field name="TEXT">both</field></block></value></block></value><statement name="DO0"><block type="controls_if" id="e30"><mutation else="1"></mutation><value name="IF0"><block type="logic_compare" id="e23"><field name="OP">EQ</field><value name="A"><block type="variables_get" id="e21"><field name="VAR" id="var_ct" variabletype="">Current Type</field></block></value><value name="B"><block type="text" id="e22"><field name="TEXT">over</field></block></value></block></value><statement name="DO0"><block type="variables_set" id="e27"><field name="VAR" id="var_ct" variabletype="">Current Type</field><value name="VALUE"><block type="text" id="e24"><field name="TEXT">under</field></block></value></block></statement><statement name="ELSE"><block type="variables_set" id="e26"><field name="VAR" id="var_ct" variabletype="">Current Type</field><value name="VALUE"><block type="text" id="e25"><field name="TEXT">over</field></block></value></block></statement></block></statement><statement name="ELSE"><block type="variables_set" id="e29"><field name="VAR" id="var_ct" variabletype="">Current Type</field><value name="VALUE"><block type="variables_get" id="e28"><field name="VAR" id="var_side" variabletype="">Side</field></block></value></block></statement><next><block type="controls_if" id="e38"><mutation else="1"></mutation><value name="IF0"><block type="logic_compare" id="e33"><field name="OP">EQ</field><value name="A"><block type="variables_get" id="e31"><field name="VAR" id="var_ct" variabletype="">Current Type</field></block></value><value name="B"><block type="text" id="e32"><field name="TEXT">over</field></block></value></block></value><statement name="DO0"><block type="variables_set" id="e37"><field name="VAR" id="var_cp" variabletype="">Current Prediction</field><value name="VALUE"><block type="variables_get" id="e34"><field name="VAR" id="var_ob" variabletype="">Over Limit</field></block></value></block></statement><statement name="ELSE"><block type="variables_set" id="e36"><field name="VAR" id="var_cp" variabletype="">Current Prediction</field><value name="VALUE"><block type="variables_get" id="e35"><field name="VAR" id="var_ub" variabletype="">Under Limit</field></block></value></block></statement><next><block type="trade_definition_tradeoptions" id="n98">
+        <mutation has_first_barrier="false" has_second_barrier="false" has_prediction="true"></mutation>
+        <field name="DURATIONTYPE_LIST">t</field>
+        <value name="DURATION">
+          <shadow type="math_number" id="to_d">
+            <field name="NUM">1</field>
+          </shadow>
+        </value>
+        <value name="AMOUNT">
+          <shadow type="math_number" id="to_a">
+            <field name="NUM">1</field>
+          </shadow>
+          <block type="variables_get" id="to_av">
+            <field name="VAR" id="var_stake" variabletype="">Stake</field>
+          </block>
+        </value>
+        <value name="PREDICTION">
+          <shadow type="math_number" id="to_p">
+            <field name="NUM">1</field>
+          </shadow>
+          <block type="variables_get" id="to_pv">
+            <field name="VAR" id="var_cp" variabletype="">Current Prediction</field>
+          </block>
+        </value>
+      </block></next></block></next></block></next></block></next></block></next></block></next></block></statement>
+  </block>
+  <block type="before_purchase" id="bp" deletable="false" x="0" y="1100">
+    <statement name="BEFOREPURCHASE_STACK"><block type="variables_set" id="e182"><field name="VAR" id="var_sig" variabletype="">Signal</field><value name="VALUE"><block type="text" id="e44"><field name="TEXT">none</field></block></value><next><block type="variables_set" id="e181"><field name="VAR" id="var_dl" variabletype="">Digits</field><value name="VALUE"><block type="lastDigitList" id="e45"></block></value><next><block type="variables_set" id="e180"><field name="VAR" id="var_d" variabletype="">Digit</field><value name="VALUE"><block type="lists_getIndex" id="e47"><mutation statement="false" at="true"></mutation><field name="MODE">GET</field><field name="WHERE">FROM_END</field><value name="VALUE"><block type="variables_get" id="e48"><field name="VAR" id="var_dl" variabletype="">Digits</field></block></value><value name="AT"><block type="math_number" id="e46"><field name="NUM">1</field></block></value></block></value><next><block type="variables_set" id="e179"><field name="VAR" id="var_il" variabletype="">Is Losing</field><value name="VALUE"><block type="logic_boolean" id="e49"><field name="BOOL">FALSE</field></block></value><next><block type="controls_if" id="e178"><mutation else="1"></mutation><value name="IF0"><block type="logic_compare" id="e52"><field name="OP">EQ</field><value name="A"><block type="variables_get" id="e50"><field name="VAR" id="var_ct" variabletype="">Current Type</field></block></value><value name="B"><block type="text" id="e51"><field name="TEXT">over</field></block></value></block></value><statement name="DO0"><block type="controls_if" id="e64"><value name="IF0"><block type="logic_compare" id="e55"><field name="OP">LTE</field><value name="A"><block type="variables_get" id="e53"><field name="VAR" id="var_d" variabletype="">Digit</field></block></value><value name="B"><block type="variables_get" id="e54"><field name="VAR" id="var_ob" variabletype="">Over Limit</field></block></value></block></value><statement name="DO0"><block type="variables_set" id="e57"><field name="VAR" id="var_il" variabletype="">Is Losing</field><value name="VALUE"><block type="logic_boolean" id="e56"><field name="BOOL">TRUE</field></block></value></block></statement></block></statement><statement name="ELSE"><block type="controls_if" id="e63"><value name="IF0"><block type="logic_compare" id="e60"><field name="OP">GTE</field><value name="A"><block type="variables_get" id="e58"><field name="VAR" id="var_d" variabletype="">Digit</field></block></value><value name="B"><block type="variables_get" id="e59"><field name="VAR" id="var_ub" variabletype="">Under Limit</field></block></value></block></value><statement name="DO0"><block type="variables_set" id="e62"><field name="VAR" id="var_il" variabletype="">Is Losing</field><value name="VALUE"><block type="logic_boolean" id="e61"><field name="BOOL">TRUE</field></block></value></block></statement></block></statement><next><block type="controls_if" id="e177"><value name="IF0"><block type="logic_compare" id="e140"><field name="OP">EQ</field><value name="A"><block type="variables_get" id="e138"><field name="VAR" id="var_il" variabletype="">Is Losing</field></block></value><value name="B"><block type="logic_boolean" id="e139"><field name="BOOL">TRUE</field></block></value></block></value><statement name="DO0"><block type="variables_set" id="e155"><field name="VAR" id="var_wc" variabletype="">Win Count</field><value name="VALUE"><block type="math_number" id="e141"><field name="NUM">0</field></block></value><next><block type="variables_set" id="e154"><field name="VAR" id="var_lc" variabletype="">Lose Count</field><value name="VALUE"><block type="math_number" id="e142"><field name="NUM">0</field></block></value><next><block type="variables_set" id="e153"><field name="VAR" id="var_ph" variabletype="">Phase</field><value name="VALUE"><block type="math_number" id="e143"><field name="NUM">1</field></block></value><next><block type="controls_for" id="e152"><field name="VAR" id="var_k" variabletype="">Pos</field><value name="FROM"><block type="math_number" id="e144"><field name="NUM">2</field></block></value><value name="TO"><block type="math_number" id="e145"><field name="NUM">40</field></block></value><value name="BY"><block type="math_number" id="e146"><field name="NUM">1</field></block></value><statement name="DO"><block type="variables_set" id="e150"><field name="VAR" id="var_d" variabletype="">Digit</field><value name="VALUE"><block type="lists_getIndex" id="e66"><mutation statement="false" at="true"></mutation><field name="MODE">GET</field><field name="WHERE">FROM_END</field><value name="VALUE"><block type="variables_get" id="e67"><field name="VAR" id="var_dl" variabletype="">Digits</field></block></value><value name="AT"><block type="variables_get" id="e65"><field name="VAR" id="var_k" variabletype="">Pos</field></block></value></block></value><next><block type="variables_set" id="e149"><field name="VAR" id="var_il" variabletype="">Is Losing</field><value name="VALUE"><block type="logic_boolean" id="e68"><field name="BOOL">FALSE</field></block></value><next><block type="controls_if" id="e148"><mutation else="1"></mutation><value name="IF0"><block type="logic_compare" id="e71"><field name="OP">EQ</field><value name="A"><block type="variables_get" id="e69"><field name="VAR" id="var_ct" variabletype="">Current Type</field></block></value><value name="B"><block type="text" id="e70"><field name="TEXT">over</field></block></value></block></value><statement name="DO0"><block type="controls_if" id="e83"><value name="IF0"><block type="logic_compare" id="e74"><field name="OP">LTE</field><value name="A"><block type="variables_get" id="e72"><field name="VAR" id="var_d" variabletype="">Digit</field></block></value><value name="B"><block type="variables_get" id="e73"><field name="VAR" id="var_ob" variabletype="">Over Limit</field></block></value></block></value><statement name="DO0"><block type="variables_set" id="e76"><field name="VAR" id="var_il" variabletype="">Is Losing</field><value name="VALUE"><block type="logic_boolean" id="e75"><field name="BOOL">TRUE</field></block></value></block></statement></block></statement><statement name="ELSE"><block type="controls_if" id="e82"><value name="IF0"><block type="logic_compare" id="e79"><field name="OP">GTE</field><value name="A"><block type="variables_get" id="e77"><field name="VAR" id="var_d" variabletype="">Digit</field></block></value><value name="B"><block type="variables_get" id="e78"><field name="VAR" id="var_ub" variabletype="">Under Limit</field></block></value></block></value><statement name="DO0"><block type="variables_set" id="e81"><field name="VAR" id="var_il" variabletype="">Is Losing</field><value name="VALUE"><block type="logic_boolean" id="e80"><field name="BOOL">TRUE</field></block></value></block></statement></block></statement><next><block type="controls_if" id="e147"><mutation else="1"></mutation><value name="IF0"><block type="logic_compare" id="e86"><field name="OP">EQ</field><value name="A"><block type="variables_get" id="e84"><field name="VAR" id="var_il" variabletype="">Is Losing</field></block></value><value name="B"><block type="logic_boolean" id="e85"><field name="BOOL">FALSE</field></block></value></block></value><statement name="DO0"><block type="controls_if" id="e110"><value name="IF0"><block type="logic_compare" id="e89"><field name="OP">EQ</field><value name="A"><block type="variables_get" id="e87"><field name="VAR" id="var_ph" variabletype="">Phase</field></block></value><value name="B"><block type="math_number" id="e88"><field name="NUM">1</field></block></value></block></value><statement name="DO0"><block type="math_change" id="e91"><field name="VAR" id="var_wc" variabletype="">Win Count</field><value name="DELTA"><block type="math_number" id="e90"><field name="NUM">1</field></block></value></block></statement><next><block type="controls_if" id="e109"><value name="IF0"><block type="logic_compare" id="e94"><field name="OP">EQ</field><value name="A"><block type="variables_get" id="e92"><field name="VAR" id="var_ph" variabletype="">Phase</field></block></value><value name="B"><block type="math_number" id="e93"><field name="NUM">2</field></block></value></block></value><statement name="DO0"><block type="variables_set" id="e96"><field name="VAR" id="var_ph" variabletype="">Phase</field><value name="VALUE"><block type="math_number" id="e95"><field name="NUM">3</field></block></value></block></statement></block></next></block></statement><statement name="ELSE"><block type="controls_if" id="e108"><value name="IF0"><block type="logic_compare" id="e99"><field name="OP">EQ</field><value name="A"><block type="variables_get" id="e97"><field name="VAR" id="var_ph" variabletype="">Phase</field></block></value><value name="B"><block type="math_number" id="e98"><field name="NUM">1</field></block></value></block></value><statement name="DO0"><block type="variables_set" id="e101"><field name="VAR" id="var_ph" variabletype="">Phase</field><value name="VALUE"><block type="math_number" id="e100"><field name="NUM">2</field></block></value></block></statement><next><block type="controls_if" id="e107"><value name="IF0"><block type="logic_compare" id="e104"><field name="OP">EQ</field><value name="A"><block type="variables_get" id="e102"><field name="VAR" id="var_ph" variabletype="">Phase</field></block></value><value name="B"><block type="math_number" id="e103"><field name="NUM">2</field></block></value></block></value><statement name="DO0"><block type="math_change" id="e106"><field name="VAR" id="var_lc" variabletype="">Lose Count</field><value name="DELTA"><block type="math_number" id="e105"><field name="NUM">1</field></block></value></block></statement></block></next></block></statement></block></next></block></next></block></next></block></statement><next><block type="controls_if" id="e151"><mutation else="1"></mutation><value name="IF0"><block type="logic_compare" id="e114"><field name="OP">EQ</field><value name="A"><block type="variables_get" id="e112"><field name="VAR" id="var_rb" variabletype="">Require Both</field></block></value><value name="B"><block type="logic_boolean" id="e113"><field name="BOOL">TRUE</field></block></value></block></value><statement name="DO0"><block type="controls_if" id="e137"><value name="IF0"><block type="logic_compare" id="e117"><field name="OP">GTE</field><value name="A"><block type="variables_get" id="e115"><field name="VAR" id="var_wc" variabletype="">Win Count</field></block></value><value name="B"><block type="variables_get" id="e116"><field name="VAR" id="var_ws" variabletype="">Win Streak</field></block></value></block></value><statement name="DO0"><block type="controls_if" id="e122"><value name="IF0"><block type="logic_compare" id="e120"><field name="OP">GTE</field><value name="A"><block type="variables_get" id="e118"><field name="VAR" id="var_lc" variabletype="">Lose Count</field></block></value><value name="B"><block type="variables_get" id="e119"><field name="VAR" id="var_need" variabletype="">Digits Needed</field></block></value></block></value><statement name="DO0"><block type="variables_set" id="e121"><field name="VAR" id="var_sig" variabletype="">Signal</field><value name="VALUE"><block type="variables_get" id="e111"><field name="VAR" id="var_ct" variabletype="">Current Type</field></block></value></block></statement></block></statement></block></statement><statement name="ELSE"><block type="controls_if" id="e136"><value name="IF0"><block type="logic_compare" id="e125"><field name="OP">GTE</field><value name="A"><block type="variables_get" id="e123"><field name="VAR" id="var_wc" variabletype="">Win Count</field></block></value><value name="B"><block type="variables_get" id="e124"><field name="VAR" id="var_ws" variabletype="">Win Streak</field></block></value></block></value><statement name="DO0"><block type="variables_set" id="e126"><field name="VAR" id="var_sig" variabletype="">Signal</field><value name="VALUE"><block type="variables_get" id="e111"><field name="VAR" id="var_ct" variabletype="">Current Type</field></block></value></block></statement><next><block type="controls_if" id="e135"><value name="IF0"><block type="logic_compare" id="e129"><field name="OP">GTE</field><value name="A"><block type="variables_get" id="e127"><field name="VAR" id="var_wc" variabletype="">Win Count</field></block></value><value name="B"><block type="math_number" id="e128"><field name="NUM">1</field></block></value></block></value><statement name="DO0"><block type="controls_if" id="e134"><value name="IF0"><block type="logic_compare" id="e132"><field name="OP">GTE</field><value name="A"><block type="variables_get" id="e130"><field name="VAR" id="var_lc" variabletype="">Lose Count</field></block></value><value name="B"><block type="variables_get" id="e131"><field name="VAR" id="var_need" variabletype="">Digits Needed</field></block></value></block></value><statement name="DO0"><block type="variables_set" id="e133"><field name="VAR" id="var_sig" variabletype="">Signal</field><value name="VALUE"><block type="variables_get" id="e111"><field name="VAR" id="var_ct" variabletype="">Current Type</field></block></value></block></statement></block></statement></block></next></block></statement></block></next></block></next></block></next></block></next></block></statement><next><block type="controls_if" id="e176"><value name="IF0"><block type="logic_compare" id="e167"><field name="OP">NEQ</field><value name="A"><block type="variables_get" id="e165"><field name="VAR" id="var_sig" variabletype="">Signal</field></block></value><value name="B"><block type="text" id="e166"><field name="TEXT">none</field></block></value></block></value><statement name="DO0"><block type="text_join" id="e175"><field name="VARIABLE" id="var_msg" variabletype="">Message</field><statement name="STACK"><block type="text_statement" id="e163"><value name="TEXT"><block type="text" id="e156"><field name="TEXT">Entry found, trading: </field></block></value><next><block type="text_statement" id="e162"><value name="TEXT"><block type="variables_get" id="e157"><field name="VAR" id="var_ct" variabletype="">Current Type</field></block></value><next><block type="text_statement" id="e161"><value name="TEXT"><block type="text" id="e158"><field name="TEXT"> </field></block></value><next><block type="text_statement" id="e160"><value name="TEXT"><block type="variables_get" id="e159"><field name="VAR" id="var_cp" variabletype="">Current Prediction</field></block></value></block></next></block></next></block></next></block></statement><next><block type="notify" id="e174"><field name="NOTIFICATION_TYPE">info</field><field name="NOTIFICATION_SOUND">silent</field><value name="MESSAGE"><block type="variables_get" id="e164"><field name="VAR" id="var_msg" variabletype="">Message</field></block></value><next><block type="controls_if" id="e173"><mutation else="1"></mutation><value name="IF0"><block type="logic_compare" id="e170"><field name="OP">EQ</field><value name="A"><block type="variables_get" id="e168"><field name="VAR" id="var_ct" variabletype="">Current Type</field></block></value><value name="B"><block type="text" id="e169"><field name="TEXT">over</field></block></value></block></value><statement name="DO0"><block type="purchase" id="e172"><field name="PURCHASE_LIST">DIGITOVER</field></block></statement><statement name="ELSE"><block type="purchase" id="e171"><field name="PURCHASE_LIST">DIGITUNDER</field></block></statement></block></next></block></next></block></statement></block></next></block></next></block></next></block></next></block></next></block></next></block></statement>
+  </block>
+  <block type="after_purchase" id="ap" x="1000" y="0">
+    <statement name="AFTERPURCHASE_STACK">
+      <block type="variables_set" id="n142"><field name="VAR" id="var_first" variabletype="">First Trade Done</field><value name="VALUE"><block type="logic_boolean" id="n141"><field name="BOOL">TRUE</field></block></value><next><block type="math_change" id="a1">
+        <field name="VAR" id="var_profit" variabletype="">Profit</field>
+        <value name="DELTA">
+          <shadow type="math_number" id="a1s">
+            <field name="NUM">1</field>
+          </shadow>
+          <block type="read_details" id="a1d">
+            <field name="DETAIL_INDEX">4</field>
+          </block>
+        </value>
+        <next>
+          <block type="controls_if" id="a2">
+            <mutation else="1"></mutation>
+            <value name="IF0">
+              <block type="contract_check_result" id="a2c">
+                <field name="CHECK_RESULT">win</field>
+              </block>
+            </value>
+            <statement name="DO0">
+              <block type="math_change" id="n138"><field name="VAR" id="var_left" variabletype="">Runs Left</field><value name="DELTA"><block type="math_number" id="n129"><field name="NUM">-1</field></block></value><next><block type="variables_set" id="n137"><field name="VAR" id="var_rec" variabletype="">In Recovery</field><value name="VALUE"><block type="logic_boolean" id="n130"><field name="BOOL">FALSE</field></block></value><next><block type="controls_if" id="n136"><value name="IF0"><block type="logic_compare" id="n133"><field name="OP">LTE</field><value name="A"><block type="variables_get" id="n131"><field name="VAR" id="var_left" variabletype="">Runs Left</field></block></value><value name="B"><block type="math_number" id="n132"><field name="NUM">0</field></block></value></block></value><statement name="DO0"><block type="variables_set" id="n135"><field name="VAR" id="var_stake" variabletype="">Stake</field><value name="VALUE"><block type="variables_get" id="n134"><field name="VAR" id="var_is" variabletype="">Initial Stake</field></block></value></block></statement></block></next></block></next></block>
+            </statement>
+            <statement name="ELSE">
+              <block type="variables_set" id="a8">
+                <field name="VAR" id="var_stake" variabletype="">Stake</field>
+                <value name="VALUE">
+                  <block type="math_arithmetic" id="a8d">
+                    <field name="OP">DIVIDE</field>
+                    <value name="A">
+                      <shadow type="math_number" id="a8ds">
+                        <field name="NUM">1</field>
+                      </shadow>
+                      <block type="math_round" id="a8r">
+                        <field name="OP">ROUND</field>
+                        <value name="NUM">
+                          <shadow type="math_number" id="a8rs">
+                            <field name="NUM">3.1</field>
+                          </shadow>
+                          <block type="math_arithmetic" id="a8m">
+                            <field name="OP">MULTIPLY</field>
+                            <value name="A">
+                              <shadow type="math_number" id="a8ms">
+                                <field name="NUM">1</field>
+                              </shadow>
+                              <block type="math_arithmetic" id="a8m2">
+                                <field name="OP">MULTIPLY</field>
+                                <value name="A">
+                                  <shadow type="math_number" id="a8m2as">
+                                    <field name="NUM">1</field>
+                                  </shadow>
+                                  <block type="variables_get" id="a8m2a">
+                                    <field name="VAR" id="var_stake" variabletype="">Stake</field>
+                                  </block>
+                                </value>
+                                <value name="B">
+                                  <shadow type="math_number" id="a8m2bs">
+                                    <field name="NUM">1</field>
+                                  </shadow>
+                                  <block type="variables_get" id="a8m2b">
+                                    <field name="VAR" id="var_mf" variabletype="">Martingale Factor</field>
+                                  </block>
+                                </value>
+                              </block>
+                            </value>
+                            <value name="B">
+                              <shadow type="math_number" id="a8mb">
+                                <field name="NUM">100</field>
+                              </shadow>
+                            </value>
+                          </block>
+                        </value>
+                      </block>
+                    </value>
+                    <value name="B">
+                      <shadow type="math_number" id="a8db">
+                        <field name="NUM">100</field>
+                      </shadow>
+                    </value>
+                  </block>
+                </value>
+                <next>
+                  <block type="variables_set" id="n139"><field name="VAR" id="var_rec" variabletype="">In Recovery</field><value name="VALUE"><block type="logic_boolean" id="n140"><field name="BOOL">TRUE</field></block></value><next><block type="variables_set" id="a11">
+                            <field name="VAR" id="var_left" variabletype="">Runs Left</field>
+                            <value name="VALUE">
+                              <block type="math_arithmetic" id="a11v">
+                                <field name="OP">ADD</field>
+                                <value name="A">
+                                  <shadow type="math_number" id="a11as">
+                                    <field name="NUM">1</field>
+                                  </shadow>
+                                  <block type="variables_get" id="a11a">
+                                    <field name="VAR" id="var_rr" variabletype="">Recovery Runs</field>
+                                  </block>
+                                </value>
+                                <value name="B">
+                                  <shadow type="math_number" id="a11b">
+                                    <field name="NUM">1</field>
+                                  </shadow>
+                                </value>
+                              </block>
+                            </value>
+                          </block></next></block>
+                </next>
+              </block>
+            </statement>
+            <next>
+              <block type="controls_if" id="a12">
+                <mutation elseif="1" else="1"></mutation>
+                <value name="IF0">
+                  <block type="logic_compare" id="a12c0">
+                    <field name="OP">GTE</field>
+                    <value name="A">
+                      <block type="variables_get" id="a12c0a">
+                        <field name="VAR" id="var_profit" variabletype="">Profit</field>
+                      </block>
+                    </value>
+                    <value name="B">
+                      <block type="variables_get" id="a12c0b">
+                        <field name="VAR" id="var_tp" variabletype="">Target Profit</field>
+                      </block>
+                    </value>
+                  </block>
+                </value>
+                <statement name="DO0">
+                  <block type="notify" id="a12n0">
+                    <field name="NOTIFICATION_TYPE">success</field>
+                    <field name="NOTIFICATION_SOUND">silent</field>
+                    <value name="MESSAGE">
+                      <block type="text" id="a12n0t">
+                        <field name="TEXT">Target profit reached. Bot stopped.</field>
+                      </block>
+                    </value>
+                  </block>
+                </statement>
+                <value name="IF1">
+                  <block type="logic_compare" id="a12c1">
+                    <field name="OP">GTE</field>
+                    <value name="A">
+                      <block type="math_single" id="a12c1n">
+                        <field name="OP">NEG</field>
+                        <value name="NUM">
+                          <shadow type="math_number" id="a12c1ns">
+                            <field name="NUM">9</field>
+                          </shadow>
+                          <block type="variables_get" id="a12c1a">
+                            <field name="VAR" id="var_profit" variabletype="">Profit</field>
+                          </block>
+                        </value>
+                      </block>
+                    </value>
+                    <value name="B">
+                      <block type="variables_get" id="a12c1b">
+                        <field name="VAR" id="var_sl" variabletype="">Stop Loss</field>
+                      </block>
+                    </value>
+                  </block>
+                </value>
+                <statement name="DO1">
+                  <block type="notify" id="a12n1">
+                    <field name="NOTIFICATION_TYPE">error</field>
+                    <field name="NOTIFICATION_SOUND">silent</field>
+                    <value name="MESSAGE">
+                      <block type="text" id="a12n1t">
+                        <field name="TEXT">Stop loss reached. Bot stopped.</field>
+                      </block>
+                    </value>
+                  </block>
+                </statement>
+                <statement name="ELSE">
+                  <block type="trade_again" id="a12ta"></block>
+                </statement>
+              </block>
+            </next>
+          </block>
+        </next>
+      </block></next></block>
+    </statement>
+  </block>
+</xml>
+
+</script>
+
+<script>
+/* Same entry rules as the three bots. One pass over the ticks, so it stays light on a phone. */
+const Engine=(()=>{
+  const SETUPS={o1:{side:'over',p:1,need:2,base:.8},u8:{side:'under',p:8,need:2,base:.8},o2:{side:'over',p:2,need:3,base:.7},u7:{side:'under',p:7,need:3,base:.7}};
+  const losing=(s,d)=>s.side==='over'?d<=s.p:d>=s.p;
+  // returns, for every tick index where the bot would buy, whether the next tick won (null = not known yet)
+  function scan(digits,key,bot,cfg){
+    const s=SETUPS[key],out=[];let w=0,l=0;
+    for(let i=0;i<digits.length;i++){
+      if(!losing(s,digits[i])){w++;continue}
+      const a=w>=cfg.streak,need=s.need===2?cfg.l1:cfg.l2,b=w>=1&&l>=need;
+      const hit=bot===1?a:bot===2?b:cfg.both?(a&&l>=need):(a||b);
+      if(hit)out.push({i,win:i+1<digits.length?!losing(s,digits[i+1]):null});
+      if(w>0){l=1;w=0}else l++;
+    }
+    return out;
+  }
+  function stats(hits,len,windows){
+    return windows.map(n=>{let t=0,w=0;for(let k=hits.length-1;k>=0&&hits[k].i>=len-1-n;k--){if(hits[k].win===null)continue;t++;if(hits[k].win)w++}return{n:t,w}});
+  }
+  /* what the bot is waiting for right now */
+  function phase(digits,key,bot,cfg){
+    const s=SETUPS[key],need=s.need===2?cfg.l1:cfg.l2;let w=0,l=0,i=digits.length-1;
+    const last=losing(s,digits[i]);if(last)i--;
+    for(;i>=0&&!losing(s,digits[i]);i--)w++;
+    for(;i>=0&&losing(s,digits[i]);i--)l++;
+    const a=w>=cfg.streak,b=w>=1&&l>=need;
+    const hit=last&&(bot===1?a:bot===2?b:cfg.both?(a&&l>=need):(a||b));
+    // armed = one losing digit now would trigger
+    const armed=!last&&(bot===1?a:bot===2?b:cfg.both?(a&&l>=need):(a||b));
+    return hit?'enter':armed?'armed':'none';
+  }
+  return {SETUPS,losing,scan,stats,phase};
+})();
+if(typeof module!=='undefined')module.exports=Engine;
+</script>
+<script>
+const MARKETS={R_10:'Volatility 10',R_25:'Volatility 25',R_50:'Volatility 50',R_75:'Volatility 75',R_100:'Volatility 100','1HZ10V':'Volatility 10 (1s)','1HZ25V':'Volatility 25 (1s)','1HZ50V':'Volatility 50 (1s)','1HZ75V':'Volatility 75 (1s)','1HZ100V':'Volatility 100 (1s)'};
+const URLS=['wss://api.derivws.com/trading/v1/options/ws/public','wss://ws.derivws.com/websockets/v3?app_id=1089'];
+const WIN=[50,100,200,1000,5000],KEEP=5000,SHRINK=10;
+const NAMES={o1:'Over 1',u8:'Under 8',o2:'Over 2',u7:'Under 7'},SIDES={both:['o1','u8'],over:['o1'],under:['u8']},REC={both:['o2','u7'],over:['o2'],under:['u7']};
+const BOTS={1:{name:'Bot 1 · Win streak',rule:c=>`Waits for ${c.streak}+ winning digits in a row, then buys on the next losing digit.`},
+  2:{name:'Bot 2 · Losing digits jump',rule:c=>`Waits for ${c.l1}+ losing digits (recovery: ${c.l2}+), then winning digit(s), then buys on the next losing digit.`},
+  3:{name:'Bot 3 · Combined',rule:c=>c.both?`Needs both: ${c.l1}+ losing digits (recovery: ${c.l2}+), then ${c.streak}+ winning digits, then buys on a losing digit. Very rare.`:`Buys when either Bot 1's or Bot 2's entry appears.`}};
+const WORD={enter:'enter now',armed:'ready: waiting for a losing digit',none:'waiting'};
+const $=id=>document.getElementById(id);
+const cfg={streak:7,l1:2,l2:3,both:false};
+let bot=1,rank='all',pinned=null,sound=false,sim=false,audio,ws,timer,urlN=0,data={},pending=[],journal=[],queued=false;
+
+const pool=a=>a.reduce((s,x)=>({n:s.n+x.n,w:s.w+x.w}),{n:0,w:0});
+/* win rate pulled toward random chance when there are few entries, so 2 of 2 does not outrank 45 of 50 */
+const smooth=(x,base)=>(x.w+base*SHRINK)/(x.n+SHRINK);
+function analyseMarket(sym){
+  const d=data[sym].digits,res={};
+  for(const key of Object.keys(NAMES))res[key]=Engine.stats(Engine.scan(d,key,bot,cfg),d.length,WIN);
+  const sides=Object.entries(SIDES).map(([side,keys])=>{
+    const per=WIN.map((_,i)=>pool(keys.map(k=>res[k][i])));
+    const cols=rank==='all'?[0,1,2,3]:[WIN.indexOf(rank)];
+    const score=cols.reduce((s,i)=>s+smooth(per[i],.8),0)/cols.length;
+    return{side,per,score};
+  }).sort((a,b)=>b.score-a.score);
+  const states=SIDES[sides[0].side].map(k=>Engine.phase(d,k,bot,cfg));
+  return{sym,res,sides,side:sides[0].side,per:sides[0].per,score:sides[0].score,state:states.includes('enter')?'enter':states.includes('armed')?'armed':'none'};
+}
+const cell=x=>x.n?`${Math.round(100*x.w/x.n)}% <small>(${x.w}/${x.n})</small>`:'<small>no entry</small>';
+const tag=n=>n>=1000?n/1000+'k':n;
+
+function render(){
+  const list=Object.keys(data).map(analyseMarket).sort((a,b)=>b.score-a.score);
+  if(!list.length){$('best').innerHTML='<p class="dim">Collecting ticks…</p>';$('cards').innerHTML=$('tbody').innerHTML=$('bars').innerHTML=$('tape').innerHTML='';return}
+  const top=list[0],sel=list.find(r=>r.sym===pinned)||top;
+  $('best').innerHTML=`<h2>Best market for ${BOTS[bot].name}</h2><div class="big">${MARKETS[top.sym]} · Side: ${top.side}</div><p>${WIN.slice(0,4).map((n,i)=>`Last ${n}: <b>${cell(top.per[i])}</b>`).join(' &nbsp; ')}</p><span class="badge ${top.state}">${WORD[top.state]}</span>`;
+  $('cards').innerHTML=list.map((r,i)=>`<button class="card${r.sym===sel.sym?' sel':''}" data-sym="${r.sym}"><strong>#${i+1} ${MARKETS[r.sym]}</strong><small>Side: ${r.side}</small>${[0,1,2,3].map(j=>`<small>Last ${WIN[j]}: ${cell(r.per[j])}</small>`).join('')}<span class="badge ${r.state}">${WORD[r.state]}</span></button>`).join('');
+  $('detailTitle').textContent=`${MARKETS[sel.sym]} · ${BOTS[bot].name}`;
+  $('thead').innerHTML='<th>Contract</th>'+WIN.map(n=>`<th>Last ${tag(n)}</th>`).join('');
+  $('tbody').innerHTML=Object.keys(NAMES).map(k=>`<tr><td>${NAMES[k]} <small>${k==='o1'||k==='u8'?'entry':'recovery'}</small></td>${sel.res[k].map(x=>`<td>${cell(x)}</td>`).join('')}</tr>`).join('');
+  const d=data[sel.sym].digits,last=d.slice(-1000),c=Array(10).fill(0);for(const v of last)c[v]++;
+  const bad=v=>(sel.side!=='under'&&v<=1)||(sel.side!=='over'&&v>=8),max=Math.max(...c);
+  $('bars').innerHTML=c.map((n,v)=>`<div class="bar${bad(v)?' lose':''}${v===d[d.length-1]?' cur':''}">${(100*n/last.length).toFixed(1)}<i style="height:${Math.round(95*n/max)}px"></i><b>${v}</b></div>`).join('');
+  $('tape').innerHTML=d.slice(-24).map(v=>`<span class="${bad(v)?'':'up'}">${v}</span>`).join('');
+  const j=journal.filter(x=>x.bot===bot),won=j.filter(x=>x.win).length;
+  $('score').textContent=j.length?`${won} won of ${j.length} (${Math.round(100*won/j.length)}%) since the page opened.`:'No signals yet.';
+  $('log').innerHTML=j.slice(0,12).map(x=>`<tr><td>${x.time}</td><td>${MARKETS[x.sym]}</td><td>${NAMES[x.key]}</td><td>${x.next}</td><td style="color:var(--${x.win?'teal':'rose'})">${x.win?'Won':'Lost'}</td></tr>`).join('');
+}
+function schedule(){if(!queued){queued=true;setTimeout(()=>{queued=false;render()},250)}}
+function controls(){
+  $('tabs').innerHTML=Object.entries(BOTS).map(([k,b])=>`<button data-bot="${k}" aria-pressed="${bot===+k}">${b.name}</button>`).join('');
+  $('botName').textContent=BOTS[bot].name;$('rule').textContent=BOTS[bot].rule(cfg);
+  $('opts').innerHTML=bot===3?`<button data-mode="0" aria-pressed="${!cfg.both}">Either entry</button><button data-mode="1" aria-pressed="${cfg.both}">Require both</button><small>Match the bot's Require Both variable.</small>`:'';
+  $('ranks').innerHTML='<small>Rank by</small>'+[['all','50 to 1000 together'],[50,'Last 50'],[100,'Last 100'],[200,'Last 200'],[1000,'Last 1000'],[5000,'Last 5000']].map(([k,l])=>`<button data-rank="${k}" aria-pressed="${rank===k}">${l}</button>`).join('');
+}
+function beep(){if(!sound||!audio)return;const o=audio.createOscillator(),g=audio.createGain();o.frequency.value=660;g.gain.value=.08;o.connect(g).connect(audio.destination);o.start();o.stop(audio.currentTime+.18)}
+
+function onTick(sym,digit){
+  pending=pending.filter(p=>{if(p.sym!==sym)return true;p.next=digit;p.win=!Engine.losing(Engine.SETUPS[p.key],digit);journal.unshift(p);journal.length=Math.min(journal.length,600);return false});
+  const d=data[sym].digits;d.push(digit);if(d.length>KEEP)d.shift();
+  for(const b of [1,2,3])for(const key of ['o1','u8'])if(Engine.phase(d,key,b,cfg)==='enter'){pending.push({sym,key,bot:b,time:new Date().toLocaleTimeString()});if(b===bot)beep()}
+  schedule();
+}
+const lastDigit=(q,pip)=>+Number(q).toFixed(pip).slice(-1);
+function status(t,live){$('status').textContent=t;$('status').className=live?'live':'dim'}
+function stop(){clearTimeout(timer);clearInterval(timer);if(ws){ws.onclose=ws.onmessage=ws.onopen=ws.onerror=null;ws.close();ws=null}data={};pending=[];journal=[];pinned=null}
+function connect(){
+  stop();status('Connecting…');render();
+  const syms=Object.keys(MARKETS);let got=false,seen=Date.now();
+  ws=new WebSocket(URLS[urlN%URLS.length]);
+  const retry=()=>{clearInterval(timer);if(!got)urlN++;ws.onclose=null;ws.close();data={};pending=[];status('Connection lost, retrying… or try the practice feed');render();timer=setTimeout(connect,3000)};
+  ws.onopen=()=>syms.forEach((s,i)=>ws.send(JSON.stringify({ticks_history:s,end:'latest',count:KEEP,style:'ticks',adjust_start_time:1,subscribe:1,req_id:i+1})));
+  ws.onmessage=e=>{
+    const m=JSON.parse(e.data),sym=syms[m.req_id-1]||m.tick?.symbol;
+    if(m.error||!sym)return;
+    seen=Date.now();
+    if(m.history){const pip=m.pip_size??2;data[sym]={pip,digits:m.history.prices.map(q=>lastDigit(q,pip))};got=true;status('Live from Deriv',true);schedule()}
+    else if(m.tick&&data[sym])onTick(sym,lastDigit(m.tick.quote,m.tick.pip_size??data[sym].pip));
+  };
+  ws.onclose=retry;
+  timer=setInterval(()=>{if(Date.now()-seen>15000)retry()},3000);
+}
+function practice(){
+  stop();const r=()=>Math.random()*10|0;
+  for(const s of Object.keys(MARKETS))data[s]={digits:Array.from({length:KEEP},r)};
+  status('Practice feed: random digits, not Deriv prices');render();
+  timer=setInterval(()=>Object.keys(data).forEach(s=>onTick(s,r())),1500);
+}
+document.addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;const ds=b.dataset;
+  if(ds.dl){const el=$('xml'+ds.dl),u=URL.createObjectURL(new Blob([el.textContent.trim()],{type:'application/xml'})),a=document.createElement('a');a.href=u;a.download=el.dataset.name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);return}
+  if(ds.bot)bot=+ds.bot;
+  else if(ds.rank)rank=ds.rank==='all'?'all':+ds.rank;
+  else if(ds.mode){cfg.both=ds.mode==='1';journal=journal.filter(x=>x.bot!==3);pending=pending.filter(x=>x.bot!==3)}
+  else if(ds.sym)pinned=ds.sym;
+  else if(b.id==='sound'){sound=!sound;if(sound){audio??=new AudioContext();audio.resume()}b.setAttribute('aria-pressed',sound);beep()}
+  else if(b.id==='sim'){sim=!sim;b.setAttribute('aria-pressed',sim);sim?practice():connect()}
+  controls();render();
+});
+controls();connect();
+</script>
+</body>
+</html>
